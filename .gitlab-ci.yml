@@ -21,7 +21,11 @@ stages:
   stage: build
   interruptible: true
   variables:
-    KAS_WORK_DIR: $CI_PROJECT_DIR/work
+    # The project dir is itself a layer, and bitbake refuses layers nested
+    # inside it, so check the other layers out next to it. The build dir
+    # stays inside so its images can be uploaded as artifacts.
+    KAS_WORK_DIR: $CI_PROJECT_DIR.kas
+    KAS_BUILD_DIR: $CI_PROJECT_DIR/work/build
     KAS_REPO_REF_DIR: $CACHE_DIR/repos
     SSTATE_DIR: $CACHE_DIR/sstate
     DL_DIR: $CACHE_DIR/downloads
@@ -33,8 +37,8 @@ stages:
     - echo KAS_WORK_DIR = $KAS_WORK_DIR
     - echo SSTATE_DIR = $SSTATE_DIR
     - echo DL_DIR = $DL_DIR
-    - rm -rf $KAS_WORK_DIR
-    - mkdir --verbose --parents $KAS_WORK_DIR $KAS_REPO_REF_DIR $SSTATE_DIR $DL_DIR
+    - rm -rf $KAS_WORK_DIR $KAS_BUILD_DIR
+    - mkdir --verbose --parents $KAS_WORK_DIR $KAS_BUILD_DIR $KAS_REPO_REF_DIR $SSTATE_DIR $DL_DIR
 
 # Generalised fragment to do a Kas build
 .build:
@@ -60,7 +64,7 @@ stages:
     - kas dump --update --force-checkout --resolve-refs --resolve-env $KASFILES
     # -q: drop per-task NOTE lines so errors fit in the 4 MB job log
     - kas build $KASFILES -- -q
-    - ./ci/check-warnings $KAS_WORK_DIR/build/warnings.log
+    - ./ci/check-warnings $KAS_BUILD_DIR/warnings.log
 # artifacts:
 #   name: "logs"
 #   when: always
