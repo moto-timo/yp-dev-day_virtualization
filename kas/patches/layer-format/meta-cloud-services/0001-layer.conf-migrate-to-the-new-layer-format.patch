@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake no longer reads collections, priorities, BBPATH or BBFILES from
+layer.conf and requires LAYERNAME. Set LAYERNAME to the repository name,
+depend on the new layer names and set LAYERSERIES_COMPAT to garburn.
+
+The openstack sub-layers are not converted yet.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ conf/layer.conf | 20 +++++++-------------
+ 1 file changed, 7 insertions(+), 13 deletions(-)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 3d44e31a..a9f8a7bf 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,15 +1,9 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-cloud-services"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "cloud-services-layer"
+-BBFILE_PATTERN_cloud-services-layer := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_cloud-services-layer = "5"
+-LAYERSERIES_COMPAT_cloud-services-layer = "blacksail"
+-LAYERDEPENDS_cloud-services-layer = "core \
+-    filesystems-layer \
+-    networking-layer \
+-    virtualization-layer \
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe-filesystems \
++    meta-oe-networking \
++    meta-virtualization \
+ "

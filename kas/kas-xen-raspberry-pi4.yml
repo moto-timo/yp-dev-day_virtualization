@@ -13,7 +13,7 @@ local_conf_header:
   image_fstypes: |
     IMAGE_FSTYPES:append = " wic wic.bmap"
   xen_distro_features: |
-    DISTRO_FEATURES:append = " xen"
+    OE_FRAGMENTS += "meta-virtualization/xen"
   bb_number_threads: |
     BB_NUMBER_THREADS ?= "8"
   parallel_make: |

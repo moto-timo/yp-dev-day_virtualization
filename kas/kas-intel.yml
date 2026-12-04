@@ -9,6 +9,11 @@ repos:
   meta-intel:
     url: "https://git.yoctoproject.org/git/meta-intel"
     branch: master
+    # New layer format; drop once meta-intel has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-intel/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
 local_conf_header:
   intel_kernel: |

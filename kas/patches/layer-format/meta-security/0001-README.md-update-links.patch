@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Marta Rybczynska <marta.rybczynska@ygreky.com>
+Date: Mon, 30 Nov 2026 09:47:00 +0100
+Subject: [PATCH 1/4] README.md: update links
+
+git: links are no longer supported, we should use https: now.
+
+Signed-off-by: Marta Rybczynska <marta.rybczynska@ygreky.com>
+---
+ README.md | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/README.md b/README.md
+index c92d3f2..cacc4fd 100644
+--- a/README.md
++++ b/README.md
+@@ -30,10 +30,10 @@ Dependencies
+ 
+ This layer depends on:
+ 
+-  URI: git://git.openembedded.org/openembedded-core
++  URI: https://git.openembedded.org/openembedded-core
+   branch: [same one as checked out for this layer]
+ 
+-  URI: git://git.openembedded.org/meta-openembedded/meta-oe
++  URI: https://git.openembedded.org/meta-openembedded
+   branch: [same one as checked out for this layer]
+ 
+ Adding the security layer to your build
+@@ -55,11 +55,11 @@ other layers needed. e.g.:
+ Optional Dynamic layer dependancy
+ ======================================
+ 
+-  URI: git://git.openembedded.org/meta-openembedded/meta-oe
++  URI: https://git.openembedded.org/meta-openembedded/meta-oe
+ 
+-  URI: git://git.openembedded.org/meta-openembedded/meta-perl
++  URI: https://git.openembedded.org/meta-openembedded/meta-perl
+ 
+-  URI: git://git.openembedded.org/meta-openembedded/meta-python
++  URI: https://git.openembedded.org/meta-openembedded/meta-python
+ 
+   BBLAYERS += "/path/to/layer/meta-openembedded/meta-oe"
+   BBLAYERS += "/path/to/layer/meta-openembedded/meta-perl"

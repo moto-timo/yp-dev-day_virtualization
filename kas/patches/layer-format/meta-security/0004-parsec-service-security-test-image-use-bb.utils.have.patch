@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 4/4] parsec-service, security-test-image: use
+ bb.utils.have_layer()
+
+With the new layer format bitbake no longer sets BBFILE_COLLECTIONS, so
+these checks were always false. Check for the layers with
+bb.utils.have_layer() and their new names.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ .../recipes-parsec/parsec-service/parsec-service_1.5.0.bb | 2 +-
+ meta-security/recipes-core/images/security-test-image.bb  | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb b/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
+index 857a3c8..f60c806 100644
+--- a/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
++++ b/meta-parsec/recipes-parsec/parsec-service/parsec-service_1.5.0.bb
+@@ -17,7 +17,7 @@ SRC_URI[parsec-service-1.5.0.sha256sum] = "819f1f658a1c62fee1b4986fe33232d5dc539
+ B = "${CARGO_VENDORING_DIRECTORY}/${BP}"
+ 
+ have_TPM = "${@bb.utils.contains('DISTRO_FEATURES', 'tpm2', 'TPM', '', d)}"
+-PACKAGECONFIG ??= "PKCS11 MBED-CRYPTO ${@bb.utils.contains('BBFILE_COLLECTIONS', 'tpm-layer', '${have_TPM}', '', d)}"
++PACKAGECONFIG ??= "PKCS11 MBED-CRYPTO ${@bb.utils.have_layer('meta-security-tpm', d, '${have_TPM}', '')}"
+ 
+ PACKAGECONFIG[TPM] = "-F tpm-provider -F tss-esapi/generate-bindings,,tpm2-tss,tpm2-tss libtss2-tcti-device"
+ PACKAGECONFIG[PKCS11] = "-F pkcs11-provider -F cryptoki/generate-bindings,"
+diff --git a/meta-security/recipes-core/images/security-test-image.bb b/meta-security/recipes-core/images/security-test-image.bb
+index e7e354e..074b8f4 100644
+--- a/meta-security/recipes-core/images/security-test-image.bb
++++ b/meta-security/recipes-core/images/security-test-image.bb
+@@ -6,10 +6,10 @@ IMAGE_FEATURES += "ssh-server-openssh"
+ 
+ IMAGE_INSTALL:append = "\
+     ${@bb.utils.contains("DISTRO_FEATURES", "smack", "smack-test", "",d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "tpm-layer", "packagegroup-security-tpm","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "tpm-layer", "packagegroup-security-tpm2","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "parsec-layer", "packagegroup-security-parsec","", d)} \
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "integrity", "packagegroup-ima-evm-utils","", d)} \
++    ${@bb.utils.have_layer('meta-security-tpm', d, 'packagegroup-security-tpm', '')} \
++    ${@bb.utils.have_layer('meta-security-tpm', d, 'packagegroup-security-tpm2', '')} \
++    ${@bb.utils.have_layer('meta-security-parsec', d, 'packagegroup-security-parsec', '')} \
++    ${@bb.utils.have_layer('meta-security-integrity', d, 'packagegroup-ima-evm-utils', '')} \
+ "
+ 
+ TEST_SUITES = "ssh ping apparmor clamav openscap samhain sssd checksec smack suricata aide firejail"

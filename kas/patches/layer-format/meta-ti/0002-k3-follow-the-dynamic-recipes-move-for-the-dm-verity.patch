@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 2/3] k3: follow the dynamic-recipes move for the dm-verity
+ include
+
+The new layer format moved meta-ti-bsp/dynamic-layers/security-layer to
+dynamic-recipes/meta-security, but DM_VERITY_UPSTREAM_INCLUDE still
+pointed at the old path, so machines setting DM_VERITY_IMAGE failed to
+find dm-verity-upstream.inc.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta-ti-bsp/conf/machine/include/k3.inc | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/meta-ti-bsp/conf/machine/include/k3.inc b/meta-ti-bsp/conf/machine/include/k3.inc
+index f19db45f..13fc5e5a 100644
+--- a/meta-ti-bsp/conf/machine/include/k3.inc
++++ b/meta-ti-bsp/conf/machine/include/k3.inc
+@@ -65,9 +65,9 @@ FALCON_INCLUDE:ti-falcon = "conf/machine/include/ti-falcon.inc"
+ 
+ require ${FALCON_INCLUDE}
+ 
+-# dm-verity protects the rootfs listed in DM_VERITY_IMAGE; see dynamic-layers/security-layer/conf/include/dm-verity-upstream.inc for what that turns on.
++# dm-verity protects the rootfs listed in DM_VERITY_IMAGE; see dynamic-recipes/meta-security/conf/include/dm-verity-upstream.inc for what that turns on.
+ DM_VERITY_IMAGE ??= ""
+ 
+-DM_VERITY_UPSTREAM_INCLUDE = "${@'dynamic-layers/security-layer/conf/include/dm-verity-upstream.inc' if d.getVar('DM_VERITY_IMAGE') else ''}"
++DM_VERITY_UPSTREAM_INCLUDE = "${@'dynamic-recipes/meta-security/conf/include/dm-verity-upstream.inc' if d.getVar('DM_VERITY_IMAGE') else ''}"
+ 
+ require ${DM_VERITY_UPSTREAM_INCLUDE}

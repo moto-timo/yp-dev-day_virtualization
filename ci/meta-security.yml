@@ -8,6 +8,23 @@ header:
 repos:
   meta-security:
     url: https://git.yoctoproject.org/meta-security
+    # The layer moved into a sub-layer with the new layer format
+    layers:
+      meta-security:
+    # New layer format; drop once meta-security has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-security/0001-README.md-update-links.patch
+      layer-format-0002:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-security/0002-Move-meta-security-main-layer-into-a-sub-layer.patch
+      layer-format-0003:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-security/0003-RFC-Updates-for-new-layer-format.patch
+      layer-format-0004:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-security/0004-parsec-service-security-test-image-use-bb.utils.have.patch
 
 local_conf_header:
    meta-security: |

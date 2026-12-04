@@ -8,3 +8,8 @@ header:
 repos:
   meta-cloud-services:
     url: https://git.yoctoproject.org/meta-cloud-services
+    # New layer format; drop once meta-cloud-services has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-cloud-services/0001-layer.conf-migrate-to-the-new-layer-format.patch

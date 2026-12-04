@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake no longer reads collections, priorities, BBPATH or BBFILES from
+layer.conf and requires LAYERNAME. Set LAYERNAME to the repository name,
+depend on the new layer names and set LAYERSERIES_COMPAT to garburn.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ conf/layer.conf | 13 +++----------
+ 1 file changed, 3 insertions(+), 10 deletions(-)
+
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 109318e..74cf5cf 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,11 +1,4 @@
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-acrn"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "meta-acrn"
+-BBFILE_PATTERN_meta-acrn = "^${LAYERDIR}/"
+-BBFILE_PRIORITY_meta-acrn = "5"
+-
+-LAYERDEPENDS_meta-acrn = "core intel meta-python"
+-LAYERSERIES_COMPAT_meta-acrn = "scarthgap walnascar whinlatter"
++LAYERDEPENDS = "oe-core meta-intel meta-oe-python"

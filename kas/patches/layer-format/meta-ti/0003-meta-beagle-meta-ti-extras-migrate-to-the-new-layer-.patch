@@ -1,0 +1,96 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 3/3] meta-beagle, meta-ti-extras: migrate to the new layer
+ config format
+
+Follow the meta-ti-bsp migration: set LAYERNAME and LAYERSERIES_COMPAT,
+and drop BBPATH, BBFILES and the collection variables, which bitbake no
+longer reads from layer.conf. Move the meta-ti-extras LICENSE_PATH to
+layervars.conf, and add the meta-ti-bsp licenses there too, since
+LICENSE_PATH from meta-ti-bsp now only applies to its own recipes and
+several meta-ti-extras recipes use LicenseRef-TI-TSPA and -TI-TFL.
+
+HOSTTOOLS_NONFATAL can no longer be set from layer.conf, so move the
+legacy lz4c host tool for the bb.org kernels to beagle-bsp.inc, which
+all Beagle machines include.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta-beagle/conf/layer.conf                     | 17 +++--------------
+ meta-beagle/conf/machine/include/beagle-bsp.inc |  4 ++++
+ meta-ti-extras/conf/layer.conf                  | 17 +++--------------
+ meta-ti-extras/conf/layervars.conf              |  2 ++
+ 4 files changed, 12 insertions(+), 28 deletions(-)
+ create mode 100644 meta-ti-extras/conf/layervars.conf
+
+diff --git a/meta-beagle/conf/layer.conf b/meta-beagle/conf/layer.conf
+index d70b9762..3f027788 100644
+--- a/meta-beagle/conf/layer.conf
++++ b/meta-beagle/conf/layer.conf
+@@ -1,17 +1,6 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-beagle"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "meta-beagle"
+-BBFILE_PATTERN_meta-beagle := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_meta-beagle = "6"
+-
+-LAYERSERIES_COMPAT_meta-beagle = "wrynose blacksail"
+-
+-LAYERDEPENDS_meta-beagle = " \
++LAYERDEPENDS = " \
+     meta-ti-bsp \
+ "
+-
+-HOSTTOOLS_NONFATAL += "lz4c"
+diff --git a/meta-beagle/conf/machine/include/beagle-bsp.inc b/meta-beagle/conf/machine/include/beagle-bsp.inc
+index 09c66668..5d99b154 100644
+--- a/meta-beagle/conf/machine/include/beagle-bsp.inc
++++ b/meta-beagle/conf/machine/include/beagle-bsp.inc
+@@ -47,3 +47,7 @@ BSP_MESA_PVR_VERSION:bsp-bb_org-6_6 = "24%"
+ 
+ # GC320 support requires out-of-tree drivers not yet available in bb.org 6.6
+ MACHINE_FEATURES:remove:bsp-bb_org-6_6 = "gc320"
++
++# bb.org kernels 6.1 and 6.6 enable LZ4 compression and still call the
++# legacy lz4c host tool (OE-Core uses lz4 since kernel 6.13)
++HOSTTOOLS_NONFATAL += "lz4c"
+diff --git a/meta-ti-extras/conf/layer.conf b/meta-ti-extras/conf/layer.conf
+index b3cc5c99..8b2835b0 100644
+--- a/meta-ti-extras/conf/layer.conf
++++ b/meta-ti-extras/conf/layer.conf
+@@ -1,17 +1,6 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-ti-extras"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "meta-ti-extras"
+-BBFILE_PATTERN_meta-ti-extras := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_meta-ti-extras = "6"
+-
+-LAYERSERIES_COMPAT_meta-ti-extras = "wrynose blacksail"
+-
+-LICENSE_PATH += "${LAYERDIR}/licenses"
+-
+-LAYERDEPENDS_meta-ti-extras = " \
++LAYERDEPENDS = " \
+     meta-ti-bsp \
+ "
+diff --git a/meta-ti-extras/conf/layervars.conf b/meta-ti-extras/conf/layervars.conf
+new file mode 100644
+index 00000000..d2e2d9b2
+--- /dev/null
++++ b/meta-ti-extras/conf/layervars.conf
+@@ -0,0 +1,2 @@
++# Recipes here also use the TI licenses from meta-ti-bsp
++LICENSE_PATH += "${LAYERDIR_meta-ti-extras}/licenses ${LAYERDIR_meta-ti-bsp}/licenses"

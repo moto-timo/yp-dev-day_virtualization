@@ -16,7 +16,7 @@ local_conf_header:
     IMAGE_FSTYPES:append = " wic wic.bz2 wic.bmap"
   xen_distro_features: |
     INIT_MANAGER = "systemd"
-    DISTRO_FEATURES:append = " xen"
+    OE_FRAGMENTS += "meta-virtualization/xen"
   qemu_targets: |
     QEMU_TARGETS = "i386 x86_64 aarch64 arm"
   package_config:remove_sdl: |

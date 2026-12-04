@@ -10,7 +10,27 @@ header:
 repos:
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
+    # New layer format; drop once meta-virtualization has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0001-Migrate-to-new-layer-format.patch
+      layer-format-0002:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0002-security_flags-Rename-to-allow-use-of-include_all-in.patch
+      layer-format-0003:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0003-layer.conf-Move-layer-config-to-fragments.patch
+      layer-format-0004:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0004-meta-virt-sanity-Use-d-instead-of-e.data.patch
+      layer-format-0005:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0005-fixes.patch
+      layer-format-0006:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-virtualization/0006-meta-virtualization-fix-up-the-layer-format-migratio.patch
 
 local_conf_header:
   meta-virt: |
-    DISTRO_FEATURES:append = " virtualization"
+    OE_FRAGMENTS += "meta-virtualization/container"

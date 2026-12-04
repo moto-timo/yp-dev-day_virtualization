@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake no longer reads collections, priorities, BBPATH, BBFILES or
+BBFILES_DYNAMIC from layer.conf and requires LAYERNAME. Set LAYERNAME
+to the repository name, depend on the new layer names, set
+LAYERSERIES_COMPAT to garburn and move
+dynamic-layers/networking-layer to dynamic-recipes/meta-oe-networking.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ MAINTAINERS                                   |  2 +-
+ conf/layer.conf                               | 27 +++++--------------
+ .../iscsi-initiator-utils/files/initd.debian  |  0
+ .../iscsi-initiator-utils_%.bbappend          |  0
+ .../iscsi-initiator-utils_selinux.inc         |  0
+ 5 files changed, 7 insertions(+), 22 deletions(-)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/files/initd.debian (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc (100%)
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 2933168..a707fac 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -32,7 +32,7 @@ Q:	https://patchwork.yoctoproject.org/project/yocto/
+ S:	Maintained
+ F:	conf
+ F:	classes
+-F:	dynamic-layers
++F:	dynamic-recipes
+ F:	recipes-*
+ 
+ COMMON
+diff --git a/conf/layer.conf b/conf/layer.conf
+index f11510a..5e7b0c6 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,29 +1,14 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
+-
+-# We have a packages directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILES_DYNAMIC += "networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bb \
+-                    networking-layer:${LAYERDIR}/dynamic-layers/networking-layer/*/*/*.bbappend \
+-                   "
+-
+-BBFILE_COLLECTIONS += "selinux"
+-BBFILE_PATTERN_selinux = "^${LAYERDIR}/"
+-BBFILE_PRIORITY_selinux = "5"
++LAYERNAME = "meta-selinux"
+ 
+ # This should only be incremented on significant changes that will
+ # cause compatibility issues with other layers
+-LAYERVERSION_selinux = "1"
++LAYERVERSION = "1"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-LAYERSERIES_COMPAT_selinux = "blacksail"
+-
+-LAYERDEPENDS_selinux = " \
+-    core \
+-    meta-python \
++LAYERDEPENDS = " \
++    oe-core \
++    meta-oe-python \
+ "
+ 
+ PREFERRED_PROVIDER_virtual/refpolicy ??= "refpolicy-targeted"
+-
+ DISTRO_FEATURES_FILTER_NATIVE:append = " selinux"
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/files/initd.debian b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/files/initd.debian
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_%.bbappend
+diff --git a/dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc b/dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc
+rename to dynamic-recipes/meta-oe-networking/recipes-daemons/iscsi-initiator-utils/iscsi-initiator-utils_selinux.inc

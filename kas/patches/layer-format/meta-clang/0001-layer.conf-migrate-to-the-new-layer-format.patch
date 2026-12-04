@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake no longer reads collections, priorities, BBPATH, BBFILES or
+BBFILES_DYNAMIC from layer.conf and requires LAYERNAME. Set LAYERNAME
+to the repository name, set LAYERSERIES_COMPAT to garburn and move
+dynamic-layers/<collection> to dynamic-recipes/<layername>.
+
+INHERIT and per-recipe overrides can no longer be set from layer.conf.
+Move the clang-legacy class, CLANGSDK and the nonclangable and
+nonscanable lists to a meta-clang/clang fragment, to be enabled
+together with TOOLCHAIN = "clang".
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ conf/fragments/clang.conf                     | 12 +++++++++
+ conf/layer.conf                               | 27 +++----------------
+ .../recipes-devtools/bpftool/bpftool.bbappend |  0
+ .../kernel-selftest/kernel-selftest.bbappend  |  0
+ .../recipes-qt/qt6/qtbase_%.bbappend          |  0
+ 5 files changed, 15 insertions(+), 24 deletions(-)
+ create mode 100644 conf/fragments/clang.conf
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/bpftool/bpftool.bbappend (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-kernel/kernel-selftest/kernel-selftest.bbappend (100%)
+ rename {dynamic-layers => dynamic-recipes}/qt6-layer/recipes-qt/qt6/qtbase_%.bbappend (100%)
+
+diff --git a/conf/fragments/clang.conf b/conf/fragments/clang.conf
+new file mode 100644
+index 0000000..e82e649
+--- /dev/null
++++ b/conf/fragments/clang.conf
+@@ -0,0 +1,12 @@
++BB_CONF_FRAGMENT_SUMMARY = "Configure the build for the clang toolchain"
++BB_CONF_FRAGMENT_DESCRIPTION = "Applies the meta-clang toolchain settings and the lists of \
++recipes which do not build with clang or scan-build. Set TOOLCHAIN = \"clang\" to use \
++clang as the default compiler."
++
++INHERIT += "clang-legacy"
++
++# Do not include clang in SDK unless user wants to
++CLANGSDK ??= "0"
++
++require conf/nonclangable.conf
++require conf/nonscanable.conf
+diff --git a/conf/layer.conf b/conf/layer.conf
+index fba7e74..4d34397 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,29 +1,8 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-clang"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "clang-layer"
+-BBFILE_PATTERN_clang-layer := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_clang-layer = "7"
+-LAYERSERIES_COMPAT_clang-layer = "blacksail"
+-LAYERDEPENDS_clang-layer = "core"
+-
+-BBFILES_DYNAMIC += " \
+-    openembedded-layer:${LAYERDIR}/dynamic-layers/openembedded-layer/*/*/*.bb \
+-    openembedded-layer:${LAYERDIR}/dynamic-layers/openembedded-layer/*/*/*.bbappend \
+-    qt6-layer:${LAYERDIR}/dynamic-layers/qt6-layer/*/*/*.bb \
+-    qt6-layer:${LAYERDIR}/dynamic-layers/qt6-layer/*/*/*.bbappend \
+-"
++LAYERDEPENDS = "oe-core"
+ 
+ PREFERRED_PROVIDER_libgcc-initial = "libgcc-initial"
+ #PREFERRED_PROVIDER_virtual/${MLPREFIX}compilerlibs:forcevariable = "libcxx"
+ PREFERRED_PROVIDER_libunwind = "${@bb.utils.contains_any("TC_CXX_RUNTIME", "llvm android", "libcxx", "libunwind", d)}"
+-INHERIT += "clang-legacy"
+-
+-# Do not include clang in SDK unless user wants to
+-CLANGSDK ??= "0"
+-
+-require conf/nonclangable.conf
+-require conf/nonscanable.conf
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/bpftool/bpftool.bbappend b/dynamic-recipes/meta-oe/recipes-devtools/bpftool/bpftool.bbappend
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/bpftool/bpftool.bbappend
+rename to dynamic-recipes/meta-oe/recipes-devtools/bpftool/bpftool.bbappend
+diff --git a/dynamic-layers/openembedded-layer/recipes-kernel/kernel-selftest/kernel-selftest.bbappend b/dynamic-recipes/meta-oe/recipes-kernel/kernel-selftest/kernel-selftest.bbappend
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-kernel/kernel-selftest/kernel-selftest.bbappend
+rename to dynamic-recipes/meta-oe/recipes-kernel/kernel-selftest/kernel-selftest.bbappend
+diff --git a/dynamic-layers/qt6-layer/recipes-qt/qt6/qtbase_%.bbappend b/dynamic-recipes/qt6-layer/recipes-qt/qt6/qtbase_%.bbappend
+similarity index 100%
+rename from dynamic-layers/qt6-layer/recipes-qt/qt6/qtbase_%.bbappend
+rename to dynamic-recipes/qt6-layer/recipes-qt/qt6/qtbase_%.bbappend

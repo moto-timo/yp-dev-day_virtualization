@@ -1,0 +1,279 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 1/2] packagegroup-rpi-test: use bb.utils.have_layer()
+
+bitbake no longer sets BBFILE_COLLECTIONS with the new layer format.
+The check also used "meta-multimedia", which was never the collection
+name of meta-multimedia, so the videos were never added. Check for the
+meta-oe-multimedia layer instead.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ .../0001-utils-version.py-use-usr-bin-env-in-shebang.patch      | 0
+ .../libcamera-apps/libcamera-apps/add-missing-header.patch      | 0
+ .../recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb   | 0
+ .../recipes-multimedia/libcamera/libcamera_%.bbappend           | 0
+ .../recipes-multimedia/libpisp/libpisp_1.3.0.bb                 | 0
+ .../files/0001-configure-fix-linking-on-RISC-V-ISA.patch        | 0
+ .../files/0002-Revert-configure-Require-libmodplug-0.8.9.patch  | 0
+ .../rpidistro-vlc/files/0003-CVE-2022-41325.patch               | 0
+ .../recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch   | 0
+ .../rpidistro-vlc/files/0005-mmal_exit_fix.patch                | 0
+ .../rpidistro-vlc/files/0006-mmal_chain.patch                   | 0
+ .../recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch     | 0
+ ...8-configure-Disable-incompatible-function-pointer-type.patch | 0
+ .../0009-demux-dash-include-cstdint-needed-for-uint64_t.patch   | 0
+ .../rpidistro-vlc/files/2001-fix-luaL-checkint.patch            | 0
+ .../rpidistro-vlc/files/2002-use-vorbisidec.patch               | 0
+ .../files/3001-configure.ac-setup-for-OE-usage.patch            | 0
+ .../files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch   | 0
+ ...3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch | 0
+ .../files/3004-use-GLESv2-headers-over-GL-headers.patch         | 0
+ .../files/3005-modules-remove-glspectrum-usage.patch            | 0
+ .../3006-codec-omxil_core.h-fix-multiple-definition-of.patch    | 0
+ .../files/3007-remove-xorg-related-link-libs.patch              | 0
+ .../files/3008-vo-Makefile.am-exclude-libgl_plugin.patch        | 0
+ .../3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch      | 0
+ .../3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch  | 0
+ .../rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch   | 0
+ .../recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb    | 0
+ .../meta-oe-networking}/recipes-support/drbd/drbd_%.bbappend    | 0
+ .../recipes-connectivity/lirc/lirc/lircd.service                | 0
+ .../recipes-connectivity/lirc/lirc_0.10.%.bbappend              | 0
+ .../recipes-core/packagegroups/packagegroup-rpi-test.bbappend   | 0
+ .../recipes-devtools/python/python3-sense-hat_2.2.0.bb          | 0
+ .../recipes-core/packagegroups/packagegroup-meta-oe.bbappend    | 0
+ .../recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb    | 0
+ .../python/python3-adafruit-circuitpython-busdevice_5.0.5.bb    | 0
+ .../python/python3-adafruit-circuitpython-motor_3.2.6.bb        | 0
+ .../python/python3-adafruit-circuitpython-motorkit_1.6.1.bb     | 0
+ .../python/python3-adafruit-circuitpython-pca9685_3.3.4.bb      | 0
+ .../0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch     | 0
+ .../meta-oe}/recipes-devtools/python/python3-lgpio_0.2.2.0.bb   | 0
+ .../qt5-layer/recipes-qt/qt5/qtbase_%.bbappend                  | 0
+ recipes-core/packagegroups/packagegroup-rpi-test.bb             | 2 +-
+ 43 files changed, 1 insertion(+), 1 deletion(-)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/libcamera-apps/libcamera-apps/0001-utils-version.py-use-usr-bin-env-in-shebang.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/libcamera-apps/libcamera-apps/add-missing-header.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/libcamera/libcamera_%.bbappend (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/libpisp/libpisp_1.3.0.bb (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0001-configure-fix-linking-on-RISC-V-ISA.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0002-Revert-configure-Require-libmodplug-0.8.9.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0003-CVE-2022-41325.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0005-mmal_exit_fix.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0006-mmal_chain.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0008-configure-Disable-incompatible-function-pointer-type.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/0009-demux-dash-include-cstdint-needed-for-uint64_t.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/2001-fix-luaL-checkint.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/2002-use-vorbisidec.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3001-configure.ac-setup-for-OE-usage.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3004-use-GLESv2-headers-over-GL-headers.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3005-modules-remove-glspectrum-usage.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3006-codec-omxil_core.h-fix-multiple-definition-of.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3007-remove-xorg-related-link-libs.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3008-vo-Makefile.am-exclude-libgl_plugin.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch (100%)
+ rename {dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb (100%)
+ rename {dynamic-layers/networking-layer => dynamic-recipes/meta-oe-networking}/recipes-support/drbd/drbd_%.bbappend (100%)
+ rename {dynamic-layers/meta-python => dynamic-recipes/meta-oe-python}/recipes-connectivity/lirc/lirc/lircd.service (100%)
+ rename {dynamic-layers/meta-python => dynamic-recipes/meta-oe-python}/recipes-connectivity/lirc/lirc_0.10.%.bbappend (100%)
+ rename {dynamic-layers/meta-python => dynamic-recipes/meta-oe-python}/recipes-core/packagegroups/packagegroup-rpi-test.bbappend (100%)
+ rename {dynamic-layers/meta-python => dynamic-recipes/meta-oe-python}/recipes-devtools/python/python3-sense-hat_2.2.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-core/packagegroups/packagegroup-meta-oe.bbappend (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-adafruit-circuitpython-busdevice_5.0.5.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-adafruit-circuitpython-motor_3.2.6.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-adafruit-circuitpython-motorkit_1.6.1.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-adafruit-circuitpython-pca9685_3.3.4.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-lgpio/0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-devtools/python/python3-lgpio_0.2.2.0.bb (100%)
+ rename {dynamic-layers => dynamic-recipes}/qt5-layer/recipes-qt/qt5/qtbase_%.bbappend (100%)
+
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps/0001-utils-version.py-use-usr-bin-env-in-shebang.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps/0001-utils-version.py-use-usr-bin-env-in-shebang.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps/0001-utils-version.py-use-usr-bin-env-in-shebang.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps/0001-utils-version.py-use-usr-bin-env-in-shebang.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps/add-missing-header.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps/add-missing-header.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps/add-missing-header.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps/add-missing-header.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera-apps/libcamera-apps_1.9.0.bb
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/libcamera/libcamera_%.bbappend b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera/libcamera_%.bbappend
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/libcamera/libcamera_%.bbappend
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libcamera/libcamera_%.bbappend
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/libpisp/libpisp_1.3.0.bb b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libpisp/libpisp_1.3.0.bb
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/libpisp/libpisp_1.3.0.bb
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/libpisp/libpisp_1.3.0.bb
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0001-configure-fix-linking-on-RISC-V-ISA.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0001-configure-fix-linking-on-RISC-V-ISA.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0001-configure-fix-linking-on-RISC-V-ISA.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0001-configure-fix-linking-on-RISC-V-ISA.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0002-Revert-configure-Require-libmodplug-0.8.9.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0002-Revert-configure-Require-libmodplug-0.8.9.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0002-Revert-configure-Require-libmodplug-0.8.9.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0002-Revert-configure-Require-libmodplug-0.8.9.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0003-CVE-2022-41325.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0003-CVE-2022-41325.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0003-CVE-2022-41325.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0003-CVE-2022-41325.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0004-mmal_20.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0005-mmal_exit_fix.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0005-mmal_exit_fix.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0005-mmal_exit_fix.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0005-mmal_exit_fix.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0006-mmal_chain.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0006-mmal_chain.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0006-mmal_chain.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0006-mmal_chain.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0007-armv6.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0008-configure-Disable-incompatible-function-pointer-type.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0008-configure-Disable-incompatible-function-pointer-type.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0008-configure-Disable-incompatible-function-pointer-type.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0008-configure-Disable-incompatible-function-pointer-type.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0009-demux-dash-include-cstdint-needed-for-uint64_t.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0009-demux-dash-include-cstdint-needed-for-uint64_t.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/0009-demux-dash-include-cstdint-needed-for-uint64_t.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/0009-demux-dash-include-cstdint-needed-for-uint64_t.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/2001-fix-luaL-checkint.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/2001-fix-luaL-checkint.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/2001-fix-luaL-checkint.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/2001-fix-luaL-checkint.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/2002-use-vorbisidec.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/2002-use-vorbisidec.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/2002-use-vorbisidec.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/2002-use-vorbisidec.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3001-configure.ac-setup-for-OE-usage.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3001-configure.ac-setup-for-OE-usage.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3001-configure.ac-setup-for-OE-usage.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3001-configure.ac-setup-for-OE-usage.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3002-fix-EGL-macro-undeclared-and-EGLImageKHR.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3003-codec-omxil_core-replace-opt-vc-path-with-usr-lib.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3004-use-GLESv2-headers-over-GL-headers.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3004-use-GLESv2-headers-over-GL-headers.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3004-use-GLESv2-headers-over-GL-headers.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3004-use-GLESv2-headers-over-GL-headers.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3005-modules-remove-glspectrum-usage.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3005-modules-remove-glspectrum-usage.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3005-modules-remove-glspectrum-usage.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3005-modules-remove-glspectrum-usage.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3006-codec-omxil_core.h-fix-multiple-definition-of.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3006-codec-omxil_core.h-fix-multiple-definition-of.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3006-codec-omxil_core.h-fix-multiple-definition-of.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3006-codec-omxil_core.h-fix-multiple-definition-of.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3007-remove-xorg-related-link-libs.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3007-remove-xorg-related-link-libs.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3007-remove-xorg-related-link-libs.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3007-remove-xorg-related-link-libs.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3008-vo-Makefile.am-exclude-libgl_plugin.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3008-vo-Makefile.am-exclude-libgl_plugin.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3008-vo-Makefile.am-exclude-libgl_plugin.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3008-vo-Makefile.am-exclude-libgl_plugin.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3009-vo-converter_vaapi-Fix-EGL-macro-undeclared.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3010-po-Fix-typos-in-oc.po-for-gettext-compatibility.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/files/3011-fix_whinlatter_compilation.patch
+diff --git a/dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb b/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb
+similarity index 100%
+rename from dynamic-layers/multimedia-layer/recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb
+rename to dynamic-recipes/meta-oe-multimedia/recipes-multimedia/rpidistro-vlc/rpidistro-vlc_3.0.17.bb
+diff --git a/dynamic-layers/networking-layer/recipes-support/drbd/drbd_%.bbappend b/dynamic-recipes/meta-oe-networking/recipes-support/drbd/drbd_%.bbappend
+similarity index 100%
+rename from dynamic-layers/networking-layer/recipes-support/drbd/drbd_%.bbappend
+rename to dynamic-recipes/meta-oe-networking/recipes-support/drbd/drbd_%.bbappend
+diff --git a/dynamic-layers/meta-python/recipes-connectivity/lirc/lirc/lircd.service b/dynamic-recipes/meta-oe-python/recipes-connectivity/lirc/lirc/lircd.service
+similarity index 100%
+rename from dynamic-layers/meta-python/recipes-connectivity/lirc/lirc/lircd.service
+rename to dynamic-recipes/meta-oe-python/recipes-connectivity/lirc/lirc/lircd.service
+diff --git a/dynamic-layers/meta-python/recipes-connectivity/lirc/lirc_0.10.%.bbappend b/dynamic-recipes/meta-oe-python/recipes-connectivity/lirc/lirc_0.10.%.bbappend
+similarity index 100%
+rename from dynamic-layers/meta-python/recipes-connectivity/lirc/lirc_0.10.%.bbappend
+rename to dynamic-recipes/meta-oe-python/recipes-connectivity/lirc/lirc_0.10.%.bbappend
+diff --git a/dynamic-layers/meta-python/recipes-core/packagegroups/packagegroup-rpi-test.bbappend b/dynamic-recipes/meta-oe-python/recipes-core/packagegroups/packagegroup-rpi-test.bbappend
+similarity index 100%
+rename from dynamic-layers/meta-python/recipes-core/packagegroups/packagegroup-rpi-test.bbappend
+rename to dynamic-recipes/meta-oe-python/recipes-core/packagegroups/packagegroup-rpi-test.bbappend
+diff --git a/dynamic-layers/meta-python/recipes-devtools/python/python3-sense-hat_2.2.0.bb b/dynamic-recipes/meta-oe-python/recipes-devtools/python/python3-sense-hat_2.2.0.bb
+similarity index 100%
+rename from dynamic-layers/meta-python/recipes-devtools/python/python3-sense-hat_2.2.0.bb
+rename to dynamic-recipes/meta-oe-python/recipes-devtools/python/python3-sense-hat_2.2.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-core/packagegroups/packagegroup-meta-oe.bbappend b/dynamic-recipes/meta-oe/recipes-core/packagegroups/packagegroup-meta-oe.bbappend
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-core/packagegroups/packagegroup-meta-oe.bbappend
+rename to dynamic-recipes/meta-oe/recipes-core/packagegroups/packagegroup-meta-oe.bbappend
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-blinka_9.2.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-busdevice_5.0.5.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-busdevice_5.0.5.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-busdevice_5.0.5.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-busdevice_5.0.5.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-motor_3.2.6.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-motor_3.2.6.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-motor_3.2.6.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-motor_3.2.6.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-motorkit_1.6.1.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-motorkit_1.6.1.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-motorkit_1.6.1.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-motorkit_1.6.1.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-pca9685_3.3.4.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-pca9685_3.3.4.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-adafruit-circuitpython-pca9685_3.3.4.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-adafruit-circuitpython-pca9685_3.3.4.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-lgpio/0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-lgpio/0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-lgpio/0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-lgpio/0001-PY_LGPIO-lgpio.i-Replace-undefined-functions.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-devtools/python/python3-lgpio_0.2.2.0.bb b/dynamic-recipes/meta-oe/recipes-devtools/python/python3-lgpio_0.2.2.0.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-devtools/python/python3-lgpio_0.2.2.0.bb
+rename to dynamic-recipes/meta-oe/recipes-devtools/python/python3-lgpio_0.2.2.0.bb
+diff --git a/dynamic-layers/qt5-layer/recipes-qt/qt5/qtbase_%.bbappend b/dynamic-recipes/qt5-layer/recipes-qt/qt5/qtbase_%.bbappend
+similarity index 100%
+rename from dynamic-layers/qt5-layer/recipes-qt/qt5/qtbase_%.bbappend
+rename to dynamic-recipes/qt5-layer/recipes-qt/qt5/qtbase_%.bbappend
+diff --git a/recipes-core/packagegroups/packagegroup-rpi-test.bb b/recipes-core/packagegroups/packagegroup-rpi-test.bb
+index d8245d6..c4239c3 100644
+--- a/recipes-core/packagegroups/packagegroup-rpi-test.bb
++++ b/recipes-core/packagegroups/packagegroup-rpi-test.bb
+@@ -27,6 +27,6 @@ RDEPENDS:${PN}:append:rpi:armv7a = " pi-blaster"
+ RDEPENDS:${PN}:append:rpi:armv7ve = " pi-blaster"
+ 
+ RRECOMMENDS:${PN} = "\
+-    ${@bb.utils.contains("BBFILE_COLLECTIONS", "meta-multimedia", "bigbuckbunny-1080p bigbuckbunny-480p bigbuckbunny-720p", "", d)} \
++    ${@bb.utils.have_layer('meta-oe-multimedia', d, 'bigbuckbunny-1080p bigbuckbunny-480p bigbuckbunny-720p', '')} \
+     ${MACHINE_EXTRA_RRECOMMENDS} \
+ "

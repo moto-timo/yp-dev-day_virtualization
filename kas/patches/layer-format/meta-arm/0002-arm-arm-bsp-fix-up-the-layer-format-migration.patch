@@ -1,0 +1,148 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 2/2] arm, arm-bsp: fix up the layer format migration
+
+Only variables in LAYER_PASSTHROUGH_VARS_PREFIXES pass from layer.conf
+to the global configuration and others trigger a warning, so set
+HOSTTOOLS_NONFATAL for telnet in the FVP machine configs instead.
+
+META_ARM_LAYER_DIR moved to layervars.conf, which only applies to
+meta-arm recipes, but uefi_capsule.bbclass is inherited by images from
+other layers. Set it in the class from LAYERDIR_meta-arm.
+
+Rename dynamic-recipes/meta-tpm2 to meta-security-tpm, the LAYERNAME
+the meta-security migration uses for meta-tpm.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ meta-arm-bsp/conf/machine/corstone1000-a320-fvp.conf           | 3 +++
+ meta-arm-bsp/conf/machine/corstone1000-fvp.conf                | 3 +++
+ meta-arm-bsp/conf/machine/fvp-base.conf                        | 3 +++
+ meta-arm-bsp/conf/machine/rdn2.conf                            | 3 +++
+ meta-arm-bsp/conf/machine/rdv2.conf                            | 3 +++
+ meta-arm/classes/uefi_capsule.bbclass                          | 1 +
+ meta-arm/conf/layer.conf                                       | 3 ---
+ meta-arm/conf/layervars.conf                                   | 2 --
+ .../files/0001-Remove-simulator-and-abrmd-startup.patch        | 0
+ .../0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch   | 0
+ .../recipes-tpm/tpm2-tools/files/tpm2-test                     | 0
+ .../recipes-tpm/tpm2-tools/files/tpm2-test-all                 | 0
+ .../recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend             | 0
+ 13 files changed, 16 insertions(+), 5 deletions(-)
+ rename meta-arm/dynamic-recipes/{meta-tpm2 => meta-security-tpm}/recipes-tpm/tpm2-tools/files/0001-Remove-simulator-and-abrmd-startup.patch (100%)
+ rename meta-arm/dynamic-recipes/{meta-tpm2 => meta-security-tpm}/recipes-tpm/tpm2-tools/files/0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch (100%)
+ rename meta-arm/dynamic-recipes/{meta-tpm2 => meta-security-tpm}/recipes-tpm/tpm2-tools/files/tpm2-test (100%)
+ rename meta-arm/dynamic-recipes/{meta-tpm2 => meta-security-tpm}/recipes-tpm/tpm2-tools/files/tpm2-test-all (100%)
+ rename meta-arm/dynamic-recipes/{meta-tpm2 => meta-security-tpm}/recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend (100%)
+
+diff --git a/meta-arm-bsp/conf/machine/corstone1000-a320-fvp.conf b/meta-arm-bsp/conf/machine/corstone1000-a320-fvp.conf
+index 5baca37a..8b3bff64 100644
+--- a/meta-arm-bsp/conf/machine/corstone1000-a320-fvp.conf
++++ b/meta-arm-bsp/conf/machine/corstone1000-a320-fvp.conf
+@@ -15,3 +15,6 @@ MACHINEOVERRIDES .= ":corstone1000-fvp"
+ # Override FVP executable provider and executable name.
+ FVP_PROVIDER:corstone1000-a320-fvp ??= "fvp-corstone1000-a320-native"
+ FVP_EXE:corstone1000-a320-fvp = "FVP_Corstone-1000-A320"
++
++# runfvp --console needs telnet, so pull this in for testimage
++HOSTTOOLS_NONFATAL += "telnet"
+diff --git a/meta-arm-bsp/conf/machine/corstone1000-fvp.conf b/meta-arm-bsp/conf/machine/corstone1000-fvp.conf
+index e883b9a1..b9debf21 100644
+--- a/meta-arm-bsp/conf/machine/corstone1000-fvp.conf
++++ b/meta-arm-bsp/conf/machine/corstone1000-fvp.conf
+@@ -77,3 +77,6 @@ FVP_CONFIG[board.virtio_net.hostbridge.interfaceName] ?= "eth1"
+ FVP_CONFIG[board.virtio_net.hostbridge.userNetworking] ?= "true"
+ FVP_CONFIG[board.virtio_net.hostbridge.userNetPorts] ?= "5555=5555,8080=80,2222=22"
+ FVP_CONFIG[board.virtio_net.transport] ?= "legacy"
++
++# runfvp --console needs telnet, so pull this in for testimage
++HOSTTOOLS_NONFATAL += "telnet"
+diff --git a/meta-arm-bsp/conf/machine/fvp-base.conf b/meta-arm-bsp/conf/machine/fvp-base.conf
+index cbfa90ab..b7bd98c9 100644
+--- a/meta-arm-bsp/conf/machine/fvp-base.conf
++++ b/meta-arm-bsp/conf/machine/fvp-base.conf
+@@ -73,3 +73,6 @@ FVP_TERMINALS[bp.terminal_1] ?= ""
+ FVP_TERMINALS[bp.terminal_2] ?= ""
+ FVP_TERMINALS[bp.terminal_3] ?= ""
+ FVP_CONFIG[bp.secure_memory] ?= "1"
++
++# runfvp --console needs telnet, so pull this in for testimage
++HOSTTOOLS_NONFATAL += "telnet"
+diff --git a/meta-arm-bsp/conf/machine/rdn2.conf b/meta-arm-bsp/conf/machine/rdn2.conf
+index c9f3b26b..02ad08d5 100644
+--- a/meta-arm-bsp/conf/machine/rdn2.conf
++++ b/meta-arm-bsp/conf/machine/rdn2.conf
+@@ -61,3 +61,6 @@ FVP_TERMINALS[css.terminal_s_uart_ap] ?= "S Console"
+ # complete.  Lengthen the timeout to allow for more opportunity to
+ # complete successfully.
+ TEST_FVP_LINUX_BOOT_TIMEOUT = "900"
++
++# runfvp --console needs telnet, so pull this in for testimage
++HOSTTOOLS_NONFATAL += "telnet"
+diff --git a/meta-arm-bsp/conf/machine/rdv2.conf b/meta-arm-bsp/conf/machine/rdv2.conf
+index b24c187a..87966e50 100644
+--- a/meta-arm-bsp/conf/machine/rdv2.conf
++++ b/meta-arm-bsp/conf/machine/rdv2.conf
+@@ -63,3 +63,6 @@ FVP_TERMINALS[css.terminal_s_uart_ap] ?= "S Console"
+ # complete.  Lengthen the timeout to allow for more opportunity to
+ # complete successfully.
+ TEST_FVP_LINUX_BOOT_TIMEOUT = "900"
++
++# runfvp --console needs telnet, so pull this in for testimage
++HOSTTOOLS_NONFATAL += "telnet"
+diff --git a/meta-arm/classes/uefi_capsule.bbclass b/meta-arm/classes/uefi_capsule.bbclass
+index c353c691..cc3dbf54 100644
+--- a/meta-arm/classes/uefi_capsule.bbclass
++++ b/meta-arm/classes/uefi_capsule.bbclass
+@@ -25,6 +25,7 @@ CAPSULE_CONFIG_FILE_EXTENSION ?= "json"
+ CAPSULE_CONFIG_FILE ?= "${IMGDEPLOYDIR}/${CAPSULE_NAME}.${CAPSULE_CONFIG_FILE_EXTENSION}"
+ 
+ # Path to the script that generates the UEFI capsule payloads JSON
++META_ARM_LAYER_DIR ?= "${LAYERDIR_meta-arm}"
+ UEFI_CAPSULE_CONFIG_GENERATOR_SCRIPT ?= "${META_ARM_LAYER_DIR}/scripts/generate_capsule_json_multiple.py"
+ 
+ # Additional variables for capsule component filtering
+diff --git a/meta-arm/conf/layer.conf b/meta-arm/conf/layer.conf
+index 1aedea3f..0b6554ee 100644
+--- a/meta-arm/conf/layer.conf
++++ b/meta-arm/conf/layer.conf
+@@ -6,8 +6,5 @@ LAYERDEPENDS = " \
+ "
+ LAYERSERIES_COMPAT = "garburn"
+ 
+-# runfvp --console needs telnet, so pull this in for testimage.
+-HOSTTOOLS_NONFATAL += "telnet"
+-
+ addpylib ${LAYERDIR}/lib oeqa
+ 
+diff --git a/meta-arm/conf/layervars.conf b/meta-arm/conf/layervars.conf
+index d2467cb1..7ad84cb6 100644
+--- a/meta-arm/conf/layervars.conf
++++ b/meta-arm/conf/layervars.conf
+@@ -1,5 +1,3 @@
+ 
+ WARN_QA += " patch-status"
+ 
+-META_ARM_LAYER_DIR = "${LAYERDIR_meta-arm}"
+-
+diff --git a/meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/0001-Remove-simulator-and-abrmd-startup.patch b/meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/0001-Remove-simulator-and-abrmd-startup.patch
+similarity index 100%
+rename from meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/0001-Remove-simulator-and-abrmd-startup.patch
+rename to meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/0001-Remove-simulator-and-abrmd-startup.patch
+diff --git a/meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch b/meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch
+similarity index 100%
+rename from meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch
+rename to meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/0003-abrmd_policysigned_sh-fix-error-clear-lockout.patch
+diff --git a/meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/tpm2-test b/meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/tpm2-test
+similarity index 100%
+rename from meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/tpm2-test
+rename to meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/tpm2-test
+diff --git a/meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/tpm2-test-all b/meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/tpm2-test-all
+similarity index 100%
+rename from meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/files/tpm2-test-all
+rename to meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/files/tpm2-test-all
+diff --git a/meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend b/meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend
+similarity index 100%
+rename from meta-arm/dynamic-recipes/meta-tpm2/recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend
+rename to meta-arm/dynamic-recipes/meta-security-tpm/recipes-tpm/tpm2-tools/tpm2-tools_5.7.bbappend

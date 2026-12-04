@@ -9,6 +9,14 @@ repos:
   meta-raspberrypi:
     url: "https://git.yoctoproject.org/git/meta-raspberrypi"
     branch: master
+    # New layer format; drop once meta-raspberrypi has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-raspberrypi/0001-packagegroup-rpi-test-use-bb.utils.have_layer.patch
+      layer-format-0002:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-raspberrypi/0002-layer.conf-migrate-to-the-new-layer-format.patch
 
 local_conf_header:
   raspberrypi_kernel: |

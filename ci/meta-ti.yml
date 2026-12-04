@@ -14,12 +14,22 @@ repos:
       meta-ti-extras:
     patches:
       # Pending upstream in meta-ti; drop once merged
-      0006:
+      "0006":
         repo: meta-custom
         path: kas/patches/0006-ti-core-initramfs-drop-from-IMAGE_PREPROCESS_COMMAND.patch
+      # New layer format; drop once meta-ti has migrated upstream
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-ti/0001-meta-ti-bsp-migrate-to-the-new-layer-config-format.patch
+      layer-format-0002:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-ti/0002-k3-follow-the-dynamic-recipes-move-for-the-dm-verity.patch
+      layer-format-0003:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-ti/0003-meta-beagle-meta-ti-extras-migrate-to-the-new-layer-.patch
 
 local_conf_header:
   meta-ti_udev-aragoconf: |
     # meta-ti's security dynamic layer appends udev-aragoconf, which only
     # exists in meta-arago
-    BBMASK += "meta-ti/meta-ti-bsp/dynamic-layers/security-layer/recipes-core/udev/udev-aragoconf_%.bbappend"
+    BBMASK += "meta-ti/meta-ti-bsp/dynamic-recipes/meta-security/recipes-core/udev/udev-aragoconf_%.bbappend"

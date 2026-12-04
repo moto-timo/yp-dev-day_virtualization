@@ -6,7 +6,13 @@ header:
 repos:
   meta-clang:
     url: https://github.com/kraj/meta-clang.git
+    # New layer format; drop once meta-clang has migrated upstream
+    patches:
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-clang/0001-layer.conf-migrate-to-the-new-layer-format.patch
 
 local_conf_header:
   toolchain: |
     TOOLCHAIN = "clang"
+    OE_FRAGMENTS += "meta-clang/clang"

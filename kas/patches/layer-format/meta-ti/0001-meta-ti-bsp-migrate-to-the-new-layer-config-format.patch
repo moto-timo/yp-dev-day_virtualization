@@ -1,0 +1,242 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: "Denys Dmytriyenko (TI)" <denys@konsulko.com>
+Date: Tue, 1 Dec 2026 14:14:26 -0500
+Subject: [PATCH 1/3] meta-ti-bsp: migrate to the new layer config format
+
+The new layer configuration format being introduced in "garburn" release series
+simplifies and changes how layer gets set up, by making things more automated,
+predictable, but also more restrictive.
+
+* There's a limited pre-defined set of variables that can be set or changed
+  inside the layer.conf
+* Arbitrary variables can be set in the layervars.conf, but those are local
+  to the corresponding layer only
+* Dynamic layers are handled automatically, but the directory got renamed to
+  dynamic-recipes/
+* Layer-specific HOSTTOOLS adjustments need to be converted to recipe-specific
+  RECIPE_HOSTTOOLS
+* Layer priorities are dropped
+* Layer names are also being standardized to some degree
+
+With these changes and restrictions we no longer can automatically and globally
+set a common deploy location for images and sdks via TI_COMMON_DEPLOY. Instead,
+we can make k3r5 packages deploy their artifacts inside the main Linux TMPDIR
+deploy/ location. The previous behavior can be emulated from either local.conf
+or distro.conf if required.
+
+Signed-off-by: Denys Dmytriyenko (TI) <denys@konsulko.com>
+---
+ meta-ti-bsp/classes/ti-secdev.bbclass         |  2 +
+ meta-ti-bsp/conf/layer.conf                   | 53 ++++---------------
+ meta-ti-bsp/conf/layervars.conf               |  6 +++
+ meta-ti-bsp/conf/multiconfig/k3r5.conf        |  4 +-
+ .../pipewire/pipewire-ti.inc                  |  0
+ .../am62dxx-evm/90-pipewire-sink.conf         |  0
+ .../am62dxx-evm/91-pipewire-source.conf       |  0
+ .../am62dxx-evm/92-pipewire-defaults.conf     |  0
+ .../pipewire/pipewire_%.bbappend              |  0
+ .../recipes-bsp/u-boot/u-boot-ti-%.bbappend   |  0
+ .../packagegroup-ti-core-initramfs.bbappend   |  0
+ .../initramfs-module-luks-ftpm/luksftpm       |  0
+ .../initramfs-module-luks-ftpm_1.0.bb         |  0
+ .../packagegroup-ti-core-initramfs.bbappend   |  0
+ .../initramfs/ti-core-initramfs.bbappend      |  0
+ .../conf/include/dm-verity-upstream.inc       |  0
+ .../udev/udev-aragoconf_%.bbappend            |  0
+ .../udev/udev-extraconf_%.bbappend            |  0
+ .../recipes-kernel/linux/files/dm-verity.cfg  |  0
+ .../linux/linux-ti-staging_%.bbappend         |  0
+ .../initramfs/ti-core-initramfs.bbappend      |  0
+ 21 files changed, 21 insertions(+), 44 deletions(-)
+ create mode 100644 meta-ti-bsp/conf/layervars.conf
+ rename meta-ti-bsp/{dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/pipewire/pipewire-ti.inc (100%)
+ rename meta-ti-bsp/{dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/pipewire/pipewire/am62dxx-evm/90-pipewire-sink.conf (100%)
+ rename meta-ti-bsp/{dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/pipewire/pipewire/am62dxx-evm/91-pipewire-source.conf (100%)
+ rename meta-ti-bsp/{dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/pipewire/pipewire/am62dxx-evm/92-pipewire-defaults.conf (100%)
+ rename meta-ti-bsp/{dynamic-layers/multimedia-layer => dynamic-recipes/meta-oe-multimedia}/recipes-multimedia/pipewire/pipewire_%.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/u-boot/u-boot-ti-%.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/tpm-layer => dynamic-recipes/meta-security-tpm}/recipes-ti/initramfs/initramfs-module-luks-ftpm/luksftpm (100%)
+ rename meta-ti-bsp/{dynamic-layers/tpm-layer => dynamic-recipes/meta-security-tpm}/recipes-ti/initramfs/initramfs-module-luks-ftpm_1.0.bb (100%)
+ rename meta-ti-bsp/{dynamic-layers/tpm-layer => dynamic-recipes/meta-security-tpm}/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/tpm-layer => dynamic-recipes/meta-security-tpm}/recipes-ti/initramfs/ti-core-initramfs.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/conf/include/dm-verity-upstream.inc (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/recipes-core/udev/udev-aragoconf_%.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/recipes-core/udev/udev-extraconf_%.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/recipes-kernel/linux/files/dm-verity.cfg (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/recipes-kernel/linux/linux-ti-staging_%.bbappend (100%)
+ rename meta-ti-bsp/{dynamic-layers/security-layer => dynamic-recipes/meta-security}/recipes-ti/initramfs/ti-core-initramfs.bbappend (100%)
+
+diff --git a/meta-ti-bsp/classes/ti-secdev.bbclass b/meta-ti-bsp/classes/ti-secdev.bbclass
+index 226e154d..e8cda2a2 100644
+--- a/meta-ti-bsp/classes/ti-secdev.bbclass
++++ b/meta-ti-bsp/classes/ti-secdev.bbclass
+@@ -16,5 +16,7 @@ TI_SECURE_DEV_PKG:ti33x = "${TI_SECURE_DEV_PKG_CAT}/am3x"
+ TI_SECURE_DEV_PKG:ti43x = "${TI_SECURE_DEV_PKG_CAT}/am4x"
+ TI_SECURE_DEV_PKG:am57xx = "${TI_SECURE_DEV_PKG_AUTO}/am5x"
+ 
++RECIPE_HOSTTOOLS += "truncate"
++
+ # The SECDEV scripts may need their own location provided through the environment
+ export TI_SECURE_DEV_PKG
+diff --git a/meta-ti-bsp/conf/layer.conf b/meta-ti-bsp/conf/layer.conf
+index 97aa97da..ad50f7f0 100644
+--- a/meta-ti-bsp/conf/layer.conf
++++ b/meta-ti-bsp/conf/layer.conf
+@@ -1,52 +1,19 @@
+-# We have a conf and classes directory, append to BBPATH
+-BBPATH .= ":${LAYERDIR}"
++LAYERNAME = "meta-ti-bsp"
++LAYERVERSION = "2"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-# We have a recipes directory, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes*/*/*.bb ${LAYERDIR}/recipes*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "meta-ti-bsp"
+-BBFILE_PATTERN_meta-ti-bsp := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_meta-ti-bsp = "6"
+-
+-LAYERSERIES_COMPAT_meta-ti-bsp = "wrynose blacksail"
+-
+-LICENSE_PATH += "${LAYERDIR}/licenses"
+-
+-LAYERDEPENDS_meta-ti-bsp = " \
+-    core \
++LAYERDEPENDS = " \
++    oe-core \
+     meta-arm \
+ "
+ 
+-LAYERRECOMMENDS_meta-ti-bsp = " \
+-    multimedia-layer \
+-    openembedded-layer \
+-    tpm-layer \
+-    security \
+-"
+-
+-BBFILES_DYNAMIC += " \
+-    multimedia-layer:${LAYERDIR}/dynamic-layers/multimedia-layer/recipes*/*/*.bbappend \
+-    openembedded-layer:${LAYERDIR}/dynamic-layers/openembedded-layer/recipes*/*/*.bbappend \
+-    tpm-layer:${LAYERDIR}/dynamic-layers/tpm-layer/recipes*/*/*.bb \
+-    tpm-layer:${LAYERDIR}/dynamic-layers/tpm-layer/recipes*/*/*.bbappend \
+-    security:${LAYERDIR}/dynamic-layers/security-layer/recipes*/*/*.bb \
+-    security:${LAYERDIR}/dynamic-layers/security-layer/recipes*/*/*.bbappend \
++LAYERRECOMMENDS = " \
++    meta-oe \
++    meta-oe-multimedia \
++    meta-security \
++    meta-security-tpm \
+ "
+ 
+ SIGGEN_EXCLUDERECIPES_ABISAFE += " \
+     mesa-pvr \
+ "
+-
+-HOSTTOOLS_NONFATAL += "truncate xxd comm"
+-
+-TI_COMMON_DEPLOY ?= "${TOPDIR}/deploy-ti"
+-DEPLOY_DIR_IMAGE:ti-soc = "${TI_COMMON_DEPLOY}/images/${MACHINE}"
+-SDK_DEPLOY:ti-soc = "${TI_COMMON_DEPLOY}/sdk"
+-PSEUDO_IGNORE_PATHS:append:ti-soc = ",${TI_COMMON_DEPLOY}"
+-BB_BASEHASH_IGNORE_VARS:append:ti-soc = " TI_COMMON_DEPLOY"
+-SPDX_DEPLOY_SBOM_NAME:ti-soc = "sbom/${PN}-deploy-sbom"
+-
+-MIRRORS += " \
+-    git://git.ti.com/.* git://github.com/TexasInstruments/BASENAME;protocol=https \
+-    gitsm://git.ti.com/.* gitsm://github.com/TexasInstruments/BASENAME;protocol=https \
+-"
+diff --git a/meta-ti-bsp/conf/layervars.conf b/meta-ti-bsp/conf/layervars.conf
+new file mode 100644
+index 00000000..39f0587f
+--- /dev/null
++++ b/meta-ti-bsp/conf/layervars.conf
+@@ -0,0 +1,6 @@
++LICENSE_PATH += "${LAYERDIR_meta-ti-bsp}/licenses"
++
++MIRRORS += " \
++    git://git.ti.com/.* git://github.com/TexasInstruments/BASENAME;protocol=https \
++    gitsm://git.ti.com/.* gitsm://github.com/TexasInstruments/BASENAME;protocol=https \
++"
+diff --git a/meta-ti-bsp/conf/multiconfig/k3r5.conf b/meta-ti-bsp/conf/multiconfig/k3r5.conf
+index e415c939..1ee864ea 100644
+--- a/meta-ti-bsp/conf/multiconfig/k3r5.conf
++++ b/meta-ti-bsp/conf/multiconfig/k3r5.conf
+@@ -1,6 +1,8 @@
+ MAINMACHINE := "${MACHINE}"
++MAIN_DEPLOY_DIR := "${DEPLOY_DIR}"
+ 
+-DEPLOY_DIR_IMAGE:k3r5 = "${TI_COMMON_DEPLOY}/images/${MAINMACHINE}"
++DEPLOY_DIR_IMAGE:k3r5 = "${MAIN_DEPLOY_DIR}/images/${MAINMACHINE}"
++SDK_DEPLOY:k3r5 = "${MAIN_DEPLOY_DIR}/sdk"
+ 
+ MACHINE:append = "-k3r5"
+ TCLIBC = "baremetal"
+diff --git a/meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire-ti.inc b/meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire-ti.inc
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire-ti.inc
+rename to meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire-ti.inc
+diff --git a/meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/90-pipewire-sink.conf b/meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/90-pipewire-sink.conf
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/90-pipewire-sink.conf
+rename to meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/90-pipewire-sink.conf
+diff --git a/meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/91-pipewire-source.conf b/meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/91-pipewire-source.conf
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/91-pipewire-source.conf
+rename to meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/91-pipewire-source.conf
+diff --git a/meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/92-pipewire-defaults.conf b/meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/92-pipewire-defaults.conf
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire/am62dxx-evm/92-pipewire-defaults.conf
+rename to meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire/am62dxx-evm/92-pipewire-defaults.conf
+diff --git a/meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire_%.bbappend b/meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire_%.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/multimedia-layer/recipes-multimedia/pipewire/pipewire_%.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-oe-multimedia/recipes-multimedia/pipewire/pipewire_%.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/openembedded-layer/recipes-bsp/u-boot/u-boot-ti-%.bbappend b/meta-ti-bsp/dynamic-recipes/meta-oe/recipes-bsp/u-boot/u-boot-ti-%.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/openembedded-layer/recipes-bsp/u-boot/u-boot-ti-%.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-oe/recipes-bsp/u-boot/u-boot-ti-%.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/openembedded-layer/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend b/meta-ti-bsp/dynamic-recipes/meta-oe/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/openembedded-layer/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-oe/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/initramfs-module-luks-ftpm/luksftpm b/meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/initramfs-module-luks-ftpm/luksftpm
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/initramfs-module-luks-ftpm/luksftpm
+rename to meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/initramfs-module-luks-ftpm/luksftpm
+diff --git a/meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/initramfs-module-luks-ftpm_1.0.bb b/meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/initramfs-module-luks-ftpm_1.0.bb
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/initramfs-module-luks-ftpm_1.0.bb
+rename to meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/initramfs-module-luks-ftpm_1.0.bb
+diff --git a/meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/packagegroup-ti-core-initramfs.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/ti-core-initramfs.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/ti-core-initramfs.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/tpm-layer/recipes-ti/initramfs/ti-core-initramfs.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security-tpm/recipes-ti/initramfs/ti-core-initramfs.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/conf/include/dm-verity-upstream.inc b/meta-ti-bsp/dynamic-recipes/meta-security/conf/include/dm-verity-upstream.inc
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/conf/include/dm-verity-upstream.inc
+rename to meta-ti-bsp/dynamic-recipes/meta-security/conf/include/dm-verity-upstream.inc
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/recipes-core/udev/udev-aragoconf_%.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security/recipes-core/udev/udev-aragoconf_%.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/recipes-core/udev/udev-aragoconf_%.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security/recipes-core/udev/udev-aragoconf_%.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/recipes-core/udev/udev-extraconf_%.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security/recipes-core/udev/udev-extraconf_%.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/recipes-core/udev/udev-extraconf_%.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security/recipes-core/udev/udev-extraconf_%.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/recipes-kernel/linux/files/dm-verity.cfg b/meta-ti-bsp/dynamic-recipes/meta-security/recipes-kernel/linux/files/dm-verity.cfg
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/recipes-kernel/linux/files/dm-verity.cfg
+rename to meta-ti-bsp/dynamic-recipes/meta-security/recipes-kernel/linux/files/dm-verity.cfg
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/recipes-kernel/linux/linux-ti-staging_%.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security/recipes-kernel/linux/linux-ti-staging_%.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/recipes-kernel/linux/linux-ti-staging_%.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security/recipes-kernel/linux/linux-ti-staging_%.bbappend
+diff --git a/meta-ti-bsp/dynamic-layers/security-layer/recipes-ti/initramfs/ti-core-initramfs.bbappend b/meta-ti-bsp/dynamic-recipes/meta-security/recipes-ti/initramfs/ti-core-initramfs.bbappend
+similarity index 100%
+rename from meta-ti-bsp/dynamic-layers/security-layer/recipes-ti/initramfs/ti-core-initramfs.bbappend
+rename to meta-ti-bsp/dynamic-recipes/meta-security/recipes-ti/initramfs/ti-core-initramfs.bbappend

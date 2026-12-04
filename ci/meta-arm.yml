@@ -14,9 +14,16 @@ repos:
       meta-arm-toolchain:
     patches:
       # Pending upstream in meta-arm; drop once merged
-      0004:
+      "0004":
         repo: meta-custom
         path: kas/patches/0004-arm-bsp-optee-os-tadevkit-Allow-empty-SPDX-deploy-ar.patch
-      0005:
+      "0005":
         repo: meta-custom
         path: kas/patches/0005-arm-optee-os-tadevkit-Allow-empty-SPDX-deploy-artifa.patch
+      # New layer format; drop once meta-arm has migrated upstream
+      layer-format-0001:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-arm/0001-Migrate-to-new-layer-format.patch
+      layer-format-0002:
+        repo: meta-custom
+        path: kas/patches/layer-format/meta-arm/0002-arm-arm-bsp-fix-up-the-layer-format-migration.patch

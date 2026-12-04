@@ -24,22 +24,16 @@ repos:
 
   bitbake:
     url: https://git.openembedded.org/bitbake
-    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
-    commit: cb9e4d26cbb11fcf0c063366e3e3cba4fd642588
     layers:
       bitbake: disabled
 
   core:
     url: https://git.openembedded.org/openembedded-core
-    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
-    commit: 7e9debc901dc4d246c2d6da3628fda662956460d
     layers:
       meta:
 
   meta-yocto:
     url: https://git.yoctoproject.org/meta-yocto
-    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
-    commit: 6ee74fbbe3a36dabb7f8f85ee10691eaf8aa3252
     layers:
       meta-poky:
 

@@ -1,0 +1,388 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH] layer.conf: migrate to the new layer format
+
+bitbake no longer reads collections, priorities, BBPATH, BBFILES or
+BBFILES_DYNAMIC from layer.conf and requires LAYERNAME. Set LAYERNAME
+to the repository name and set LAYERSERIES_COMPAT to garburn.
+
+Move dynamic-layers/openembedded-layer to dynamic-recipes/meta-oe. The
+clang-layer directory was enabled by the clang-revival-layer collection,
+so keep that name and it stays inactive as before.
+
+Only a few variable prefixes now pass from layer.conf to the global
+configuration. Move the license path and OPENCL_BACKENDS, which only
+meta-intel recipes use, to layervars.conf, and the recipe maintainers to
+conf/distro/include/maintainers.inc, which OE-Core includes with
+include_all.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ conf/{ => distro}/include/maintainers.inc     |  0
+ conf/layer.conf                               | 37 +++----------------
+ conf/layervars.conf                           |  5 +++
+ .../recipes-core/dnn/files/run-ptest          |  0
+ .../recipes-core/dnn/onednn_3.12.1.bb         |  0
+ ...uild-forward-ISPCRT_BUILD_TASK_MODEL.patch |  0
+ ...-Add-sysroot-for-builtin-compilation.patch |  0
+ .../ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch |  0
+ .../recipes-core/ispc/ispc-1.31.0/run-ptest   |  0
+ .../recipes-core/ispc/ispc_1.31.0.bb          |  0
+ .../recipes-oneapi/embree/embree_4.4.1.bb     |  0
+ .../recipes-oneapi/oidn/oidn_2.5.0.bb         |  0
+ .../recipes-oneapi/onedpl/onedpl_2022.12.0.bb |  0
+ .../recipes-oneapi/openvkl/openvkl_2.0.2.bb   |  0
+ ...ompile-Error-in-benchmark_register.h.patch |  0
+ ...common-version-requirement-to-1.15.2.patch |  0
+ .../recipes-oneapi/ospray/ospray_3.2.0.bb     |  0
+ ...ied-rkcommon-math-rsqrt-to-avoid-ove.patch |  0
+ .../rkcommon/rkcommon_1.15.2.bb               |  0
+ .../recipes-oneapi/toolkit/files/license.txt  |  0
+ .../intel-oneapi-toolkit_2026.0.0.198.bb      |  0
+ ...t-able-to-locate-cpp_generation_tool.patch |  0
+ .../0003-external-ocloc.patch                 |  0
+ .../0006-test-excludes-include-cstdint.patch  |  0
+ .../intel-compute-runtime_26.22.38646.4.bb    |  0
+ ...akeLists.txt-remove-opt-from-DEPENDS.patch |  0
+ ...igned-offset-vloadn-vstoren-builtins.patch |  0
+ ...guard-TARGET_FILE-with-prebuilt-LLVM.patch |  0
+ ...ld-not-able-to-locate-BiFManager-bin.patch |  0
+ ...or_exe-error-while-loading-shared-li.patch |  0
+ ...ools-change-path-to-tools-and-header.patch |  0
+ .../igc/files/0001-fix-tblgen.patch           |  0
+ ...rove-Reproducibility-for-src-package.patch |  0
+ .../igc/intel-graphics-compiler_2.36.3.bb     |  0
+ ...Lists.txt-use-clang-from-native-sysr.patch |  0
+ ...-clang-only-when-cross-compiling-464.patch |  0
+ .../opencl-clang/opencl-clang.inc             |  0
+ .../opencl-clang/opencl-clang_15.0.0.bb       |  0
+ ...0001-LMS-fix-build-issue-with-gcc-15.patch |  0
+ ...red-CMake-version-to-3.5-to-allow-bu.patch |  0
+ .../recipes-bsp/amt/lms_2625.0.0.0.bb         |  0
+ ...ilation-warning-when-using-gcc-13-25.patch |  0
+ ...pu-driver-fix-multilib-install-issue.patch |  0
+ ...-Fix-compilation-failure-with-GCC-14.patch |  0
+ ...-error-on-missing-field-initializers.patch |  0
+ .../linux-npu-driver_1.33.0.bb                |  0
+ .../levelzero/level-zero_1.31.0.bb            |  0
+ .../0001-CMakeLists-disable-Werror.patch      |  0
+ ...uild-failure-by-removing-pie-from-sh.patch |  0
+ ...and-NULL-define-for-os-and-ut-builds.patch |  0
+ .../ipmctl/ipmctl_03.00.00.0538.bb            |  0
+ 51 files changed, 10 insertions(+), 32 deletions(-)
+ rename conf/{ => distro}/include/maintainers.inc (100%)
+ create mode 100644 conf/layervars.conf
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/dnn/files/run-ptest (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/dnn/onednn_3.12.1.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/ispc/ispc-1.31.0/0001-superbuild-forward-ISPCRT_BUILD_TASK_MODEL.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/ispc/ispc-1.31.0/0003-GenerateBuiltins-Add-sysroot-for-builtin-compilation.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/ispc/ispc-1.31.0/run-ptest (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-core/ispc/ispc_1.31.0.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/embree/embree_4.4.1.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/oidn/oidn_2.5.0.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/onedpl/onedpl_2022.12.0.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/openvkl/openvkl_2.0.2.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/ospray/ospray/0001-Fix-GCC11-Compile-Error-in-benchmark_register.h.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/ospray/ospray/0001-cmake-update-rkcommon-version-requirement-to-1.15.2.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/ospray/ospray_3.2.0.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/rkcommon/files/0001-use-fully-qualified-rkcommon-math-rsqrt-to-avoid-ove.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/rkcommon/rkcommon_1.15.2.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/toolkit/files/license.txt (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-oneapi/toolkit/intel-oneapi-toolkit_2026.0.0.198.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/compute-runtime/intel-compute-runtime/0002-Build-not-able-to-locate-cpp_generation_tool.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/compute-runtime/intel-compute-runtime/0003-external-ocloc.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/compute-runtime/intel-compute-runtime/0006-test-excludes-include-cstdint.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/compute-runtime/intel-compute-runtime_26.22.38646.4.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-BiF-CMakeLists.txt-remove-opt-from-DEPENDS.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-BiFModule-add-signed-offset-vloadn-vstoren-builtins.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-BiFModuleCache-guard-TARGET_FILE-with-prebuilt-LLVM.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-Build-not-able-to-locate-BiFManager-bin.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-IRBuilderGenerator_exe-error-while-loading-shared-li.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-external-SPIRV-Tools-change-path-to-tools-and-header.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0001-fix-tblgen.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/files/0003-Improve-Reproducibility-for-src-package.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/igc/intel-graphics-compiler_2.36.3.bb (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/opencl-clang/files/0001-cl_headers-CMakeLists.txt-use-clang-from-native-sysr.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/opencl-clang/files/0002-Request-native-clang-only-when-cross-compiling-464.patch (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/opencl-clang/opencl-clang.inc (100%)
+ rename {dynamic-layers/clang-layer => dynamic-recipes/clang-revival-layer}/recipes-opencl/opencl-clang/opencl-clang_15.0.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/amt/files/0001-LMS-fix-build-issue-with-gcc-15.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/amt/files/0001-cmake-Bump-required-CMake-version-to-3.5-to-allow-bu.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/amt/lms_2625.0.0.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-Fix-the-compilation-warning-when-using-gcc-13-25.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-linux-npu-driver-fix-multilib-install-issue.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-Fix-compilation-failure-with-GCC-14.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-cmake-do-not-error-on-missing-field-initializers.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-bsp/linux-npu-driver/linux-npu-driver_1.33.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-core/levelzero/level-zero_1.31.0.bb (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-support/ipmctl/ipmctl/0001-CMakeLists-disable-Werror.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-support/ipmctl/ipmctl/0001-CMakeLists-fix-build-failure-by-removing-pie-from-sh.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-support/ipmctl/ipmctl/0001-Ignore-STATIC_ASSERTs-and-NULL-define-for-os-and-ut-builds.patch (100%)
+ rename {dynamic-layers/openembedded-layer => dynamic-recipes/meta-oe}/recipes-support/ipmctl/ipmctl_03.00.00.0538.bb (100%)
+
+diff --git a/conf/include/maintainers.inc b/conf/distro/include/maintainers.inc
+similarity index 100%
+rename from conf/include/maintainers.inc
+rename to conf/distro/include/maintainers.inc
+diff --git a/conf/layer.conf b/conf/layer.conf
+index ede56ef3..a6ff99bb 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -1,47 +1,20 @@
+-# We have a conf and classes directory, add to BBPATH
+-BBPATH .= ":${LAYERDIR}"
+-
+-# We have recipes-* directories, add to BBFILES
+-BBFILES += "${LAYERDIR}/recipes-*/*/*.bb \
+-            ${LAYERDIR}/recipes-*/*/*.bbappend"
+-
+-BBFILE_COLLECTIONS += "intel"
+-BBFILE_PATTERN_intel := "^${LAYERDIR}/"
+-BBFILE_PRIORITY_intel = "5"
+-
+-# Additional license directories.
+-CUSTOM_LICENSES_PATH = "${LAYERDIR}/custom-licenses"
+-LICENSE_PATH += "${CUSTOM_LICENSES_PATH}"
+-
+-LAYERDEPENDS_intel = "core"
+-LAYERRECOMMENDS_intel = "dpdk"
++LAYERNAME = "meta-intel"
+ 
+ # This should only be incremented on significant changes that will
+ # cause compatibility issues with other layers
+-LAYERVERSION_intel = "5"
+-LAYERSERIES_COMPAT_intel = "blacksail"
++LAYERVERSION = "5"
++LAYERSERIES_COMPAT = "garburn"
+ 
+-BBFILES_DYNAMIC += " \
+-    clang-revival-layer:${LAYERDIR}/dynamic-layers/clang-layer/*/*/*.bb \
+-    clang-revival-layer:${LAYERDIR}/dynamic-layers/clang-layer/*/*/*.bbappend \
+-    openembedded-layer:${LAYERDIR}/dynamic-layers/openembedded-layer/*/*/*.bb \
+-    openembedded-layer:${LAYERDIR}/dynamic-layers/openembedded-layer/*/*/*.bbappend \
+-    meta-python:${LAYERDIR}/dynamic-layers/meta-python/*/*/*.bb \
+-    meta-python:${LAYERDIR}/dynamic-layers/meta-python/*/*/*.bbappend \
+-"
+-
+-require ${LAYERDIR}/conf/include/maintainers.inc
++LAYERDEPENDS = "oe-core"
++LAYERRECOMMENDS = "dpdk"
+ 
+ # Use the libva from OE-Core when layer is included but no MACHINE
+ # from meta-intel is being used.
+ PREFERRED_PROVIDER_libva ?= "libva"
+ PREFERRED_PROVIDER_libva-native ?= "libva-native"
+ PREFERRED_PROVIDER_nativesdk-libva ?= "nativesdk-libva"
+-
+ PREFERRED_PROVIDER_libva-utils ?= "libva-utils"
+ PREFERRED_PROVIDER_libva-utils-native ?= "libva-utils-native"
+ PREFERRED_PROVIDER_nativesdk-libva-utils ?= "nativesdk-libva-utils"
+ 
+-OPENCL_BACKENDS ??= "intel-compute-runtime"
+-
+ addpylib ${LAYERDIR}/lib oeqa
+diff --git a/conf/layervars.conf b/conf/layervars.conf
+new file mode 100644
+index 00000000..3603a919
+--- /dev/null
++++ b/conf/layervars.conf
+@@ -0,0 +1,5 @@
++# Additional license directories.
++CUSTOM_LICENSES_PATH = "${LAYERDIR_meta-intel}/custom-licenses"
++LICENSE_PATH += "${CUSTOM_LICENSES_PATH}"
++
++OPENCL_BACKENDS ??= "intel-compute-runtime"
+diff --git a/dynamic-layers/clang-layer/recipes-core/dnn/files/run-ptest b/dynamic-recipes/clang-revival-layer/recipes-core/dnn/files/run-ptest
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/dnn/files/run-ptest
+rename to dynamic-recipes/clang-revival-layer/recipes-core/dnn/files/run-ptest
+diff --git a/dynamic-layers/clang-layer/recipes-core/dnn/onednn_3.12.1.bb b/dynamic-recipes/clang-revival-layer/recipes-core/dnn/onednn_3.12.1.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/dnn/onednn_3.12.1.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-core/dnn/onednn_3.12.1.bb
+diff --git a/dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0001-superbuild-forward-ISPCRT_BUILD_TASK_MODEL.patch b/dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0001-superbuild-forward-ISPCRT_BUILD_TASK_MODEL.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0001-superbuild-forward-ISPCRT_BUILD_TASK_MODEL.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0001-superbuild-forward-ISPCRT_BUILD_TASK_MODEL.patch
+diff --git a/dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0003-GenerateBuiltins-Add-sysroot-for-builtin-compilation.patch b/dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0003-GenerateBuiltins-Add-sysroot-for-builtin-compilation.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0003-GenerateBuiltins-Add-sysroot-for-builtin-compilation.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0003-GenerateBuiltins-Add-sysroot-for-builtin-compilation.patch
+diff --git a/dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch b/dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/0004-Fix-QA-Issues.patch
+diff --git a/dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/run-ptest b/dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/run-ptest
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/ispc/ispc-1.31.0/run-ptest
+rename to dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc-1.31.0/run-ptest
+diff --git a/dynamic-layers/clang-layer/recipes-core/ispc/ispc_1.31.0.bb b/dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc_1.31.0.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-core/ispc/ispc_1.31.0.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-core/ispc/ispc_1.31.0.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/embree/embree_4.4.1.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/embree/embree_4.4.1.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/embree/embree_4.4.1.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/embree/embree_4.4.1.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/oidn/oidn_2.5.0.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/oidn/oidn_2.5.0.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/oidn/oidn_2.5.0.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/oidn/oidn_2.5.0.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/onedpl/onedpl_2022.12.0.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/onedpl/onedpl_2022.12.0.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/onedpl/onedpl_2022.12.0.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/onedpl/onedpl_2022.12.0.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/openvkl/openvkl_2.0.2.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/openvkl/openvkl_2.0.2.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/openvkl/openvkl_2.0.2.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/openvkl/openvkl_2.0.2.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray/0001-Fix-GCC11-Compile-Error-in-benchmark_register.h.patch b/dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray/0001-Fix-GCC11-Compile-Error-in-benchmark_register.h.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray/0001-Fix-GCC11-Compile-Error-in-benchmark_register.h.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray/0001-Fix-GCC11-Compile-Error-in-benchmark_register.h.patch
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray/0001-cmake-update-rkcommon-version-requirement-to-1.15.2.patch b/dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray/0001-cmake-update-rkcommon-version-requirement-to-1.15.2.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray/0001-cmake-update-rkcommon-version-requirement-to-1.15.2.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray/0001-cmake-update-rkcommon-version-requirement-to-1.15.2.patch
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray_3.2.0.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray_3.2.0.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/ospray/ospray_3.2.0.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/ospray/ospray_3.2.0.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/rkcommon/files/0001-use-fully-qualified-rkcommon-math-rsqrt-to-avoid-ove.patch b/dynamic-recipes/clang-revival-layer/recipes-oneapi/rkcommon/files/0001-use-fully-qualified-rkcommon-math-rsqrt-to-avoid-ove.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/rkcommon/files/0001-use-fully-qualified-rkcommon-math-rsqrt-to-avoid-ove.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/rkcommon/files/0001-use-fully-qualified-rkcommon-math-rsqrt-to-avoid-ove.patch
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/rkcommon/rkcommon_1.15.2.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/rkcommon/rkcommon_1.15.2.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/rkcommon/rkcommon_1.15.2.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/rkcommon/rkcommon_1.15.2.bb
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/toolkit/files/license.txt b/dynamic-recipes/clang-revival-layer/recipes-oneapi/toolkit/files/license.txt
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/toolkit/files/license.txt
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/toolkit/files/license.txt
+diff --git a/dynamic-layers/clang-layer/recipes-oneapi/toolkit/intel-oneapi-toolkit_2026.0.0.198.bb b/dynamic-recipes/clang-revival-layer/recipes-oneapi/toolkit/intel-oneapi-toolkit_2026.0.0.198.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-oneapi/toolkit/intel-oneapi-toolkit_2026.0.0.198.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-oneapi/toolkit/intel-oneapi-toolkit_2026.0.0.198.bb
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0002-Build-not-able-to-locate-cpp_generation_tool.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0002-Build-not-able-to-locate-cpp_generation_tool.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0002-Build-not-able-to-locate-cpp_generation_tool.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0002-Build-not-able-to-locate-cpp_generation_tool.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0003-external-ocloc.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0003-external-ocloc.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0003-external-ocloc.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0003-external-ocloc.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0006-test-excludes-include-cstdint.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0006-test-excludes-include-cstdint.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0006-test-excludes-include-cstdint.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime/0006-test-excludes-include-cstdint.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime_26.22.38646.4.bb b/dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime_26.22.38646.4.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/compute-runtime/intel-compute-runtime_26.22.38646.4.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/compute-runtime/intel-compute-runtime_26.22.38646.4.bb
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiF-CMakeLists.txt-remove-opt-from-DEPENDS.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiF-CMakeLists.txt-remove-opt-from-DEPENDS.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiF-CMakeLists.txt-remove-opt-from-DEPENDS.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiF-CMakeLists.txt-remove-opt-from-DEPENDS.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiFModule-add-signed-offset-vloadn-vstoren-builtins.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiFModule-add-signed-offset-vloadn-vstoren-builtins.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiFModule-add-signed-offset-vloadn-vstoren-builtins.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiFModule-add-signed-offset-vloadn-vstoren-builtins.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiFModuleCache-guard-TARGET_FILE-with-prebuilt-LLVM.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiFModuleCache-guard-TARGET_FILE-with-prebuilt-LLVM.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-BiFModuleCache-guard-TARGET_FILE-with-prebuilt-LLVM.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-BiFModuleCache-guard-TARGET_FILE-with-prebuilt-LLVM.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-Build-not-able-to-locate-BiFManager-bin.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-Build-not-able-to-locate-BiFManager-bin.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-Build-not-able-to-locate-BiFManager-bin.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-Build-not-able-to-locate-BiFManager-bin.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-IRBuilderGenerator_exe-error-while-loading-shared-li.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-IRBuilderGenerator_exe-error-while-loading-shared-li.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-IRBuilderGenerator_exe-error-while-loading-shared-li.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-IRBuilderGenerator_exe-error-while-loading-shared-li.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-external-SPIRV-Tools-change-path-to-tools-and-header.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-external-SPIRV-Tools-change-path-to-tools-and-header.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-external-SPIRV-Tools-change-path-to-tools-and-header.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-external-SPIRV-Tools-change-path-to-tools-and-header.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-fix-tblgen.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-fix-tblgen.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0001-fix-tblgen.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0001-fix-tblgen.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/files/0003-Improve-Reproducibility-for-src-package.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0003-Improve-Reproducibility-for-src-package.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/files/0003-Improve-Reproducibility-for-src-package.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/files/0003-Improve-Reproducibility-for-src-package.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/igc/intel-graphics-compiler_2.36.3.bb b/dynamic-recipes/clang-revival-layer/recipes-opencl/igc/intel-graphics-compiler_2.36.3.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/igc/intel-graphics-compiler_2.36.3.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/igc/intel-graphics-compiler_2.36.3.bb
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/opencl-clang/files/0001-cl_headers-CMakeLists.txt-use-clang-from-native-sysr.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/files/0001-cl_headers-CMakeLists.txt-use-clang-from-native-sysr.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/opencl-clang/files/0001-cl_headers-CMakeLists.txt-use-clang-from-native-sysr.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/files/0001-cl_headers-CMakeLists.txt-use-clang-from-native-sysr.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/opencl-clang/files/0002-Request-native-clang-only-when-cross-compiling-464.patch b/dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/files/0002-Request-native-clang-only-when-cross-compiling-464.patch
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/opencl-clang/files/0002-Request-native-clang-only-when-cross-compiling-464.patch
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/files/0002-Request-native-clang-only-when-cross-compiling-464.patch
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/opencl-clang/opencl-clang.inc b/dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/opencl-clang.inc
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/opencl-clang/opencl-clang.inc
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/opencl-clang.inc
+diff --git a/dynamic-layers/clang-layer/recipes-opencl/opencl-clang/opencl-clang_15.0.0.bb b/dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/opencl-clang_15.0.0.bb
+similarity index 100%
+rename from dynamic-layers/clang-layer/recipes-opencl/opencl-clang/opencl-clang_15.0.0.bb
+rename to dynamic-recipes/clang-revival-layer/recipes-opencl/opencl-clang/opencl-clang_15.0.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/amt/files/0001-LMS-fix-build-issue-with-gcc-15.patch b/dynamic-recipes/meta-oe/recipes-bsp/amt/files/0001-LMS-fix-build-issue-with-gcc-15.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/amt/files/0001-LMS-fix-build-issue-with-gcc-15.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/amt/files/0001-LMS-fix-build-issue-with-gcc-15.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/amt/files/0001-cmake-Bump-required-CMake-version-to-3.5-to-allow-bu.patch b/dynamic-recipes/meta-oe/recipes-bsp/amt/files/0001-cmake-Bump-required-CMake-version-to-3.5-to-allow-bu.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/amt/files/0001-cmake-Bump-required-CMake-version-to-3.5-to-allow-bu.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/amt/files/0001-cmake-Bump-required-CMake-version-to-3.5-to-allow-bu.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/amt/lms_2625.0.0.0.bb b/dynamic-recipes/meta-oe/recipes-bsp/amt/lms_2625.0.0.0.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/amt/lms_2625.0.0.0.bb
+rename to dynamic-recipes/meta-oe/recipes-bsp/amt/lms_2625.0.0.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-Fix-the-compilation-warning-when-using-gcc-13-25.patch b/dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-Fix-the-compilation-warning-when-using-gcc-13-25.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-Fix-the-compilation-warning-when-using-gcc-13-25.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-Fix-the-compilation-warning-when-using-gcc-13-25.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-linux-npu-driver-fix-multilib-install-issue.patch b/dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-linux-npu-driver-fix-multilib-install-issue.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-linux-npu-driver-fix-multilib-install-issue.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0001-linux-npu-driver-fix-multilib-install-issue.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-Fix-compilation-failure-with-GCC-14.patch b/dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-Fix-compilation-failure-with-GCC-14.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-Fix-compilation-failure-with-GCC-14.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-Fix-compilation-failure-with-GCC-14.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-cmake-do-not-error-on-missing-field-initializers.patch b/dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-cmake-do-not-error-on-missing-field-initializers.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-cmake-do-not-error-on-missing-field-initializers.patch
+rename to dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver/0002-cmake-do-not-error-on-missing-field-initializers.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver_1.33.0.bb b/dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver_1.33.0.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-bsp/linux-npu-driver/linux-npu-driver_1.33.0.bb
+rename to dynamic-recipes/meta-oe/recipes-bsp/linux-npu-driver/linux-npu-driver_1.33.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-core/levelzero/level-zero_1.31.0.bb b/dynamic-recipes/meta-oe/recipes-core/levelzero/level-zero_1.31.0.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-core/levelzero/level-zero_1.31.0.bb
+rename to dynamic-recipes/meta-oe/recipes-core/levelzero/level-zero_1.31.0.bb
+diff --git a/dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-CMakeLists-disable-Werror.patch b/dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-CMakeLists-disable-Werror.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-CMakeLists-disable-Werror.patch
+rename to dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-CMakeLists-disable-Werror.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-CMakeLists-fix-build-failure-by-removing-pie-from-sh.patch b/dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-CMakeLists-fix-build-failure-by-removing-pie-from-sh.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-CMakeLists-fix-build-failure-by-removing-pie-from-sh.patch
+rename to dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-CMakeLists-fix-build-failure-by-removing-pie-from-sh.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-Ignore-STATIC_ASSERTs-and-NULL-define-for-os-and-ut-builds.patch b/dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-Ignore-STATIC_ASSERTs-and-NULL-define-for-os-and-ut-builds.patch
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl/0001-Ignore-STATIC_ASSERTs-and-NULL-define-for-os-and-ut-builds.patch
+rename to dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl/0001-Ignore-STATIC_ASSERTs-and-NULL-define-for-os-and-ut-builds.patch
+diff --git a/dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl_03.00.00.0538.bb b/dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl_03.00.00.0538.bb
+similarity index 100%
+rename from dynamic-layers/openembedded-layer/recipes-support/ipmctl/ipmctl_03.00.00.0538.bb
+rename to dynamic-recipes/meta-oe/recipes-support/ipmctl/ipmctl_03.00.00.0538.bb

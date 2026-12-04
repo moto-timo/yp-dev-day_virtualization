@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tim Orling <tim.orling@konsulko.com>
+Date: Thu, 3 Dec 2026 16:13:47 -0800
+Subject: [PATCH 6/6] meta-virtualization: fix up the layer format migration
+
+The dynamic-recipes directory and LAYERRECOMMENDS used "raspberrypi"
+and "selinux", but those layers are migrating to the repository names
+meta-raspberrypi and meta-selinux, which python3-udica already checks
+for. Rename the directory and update the Xen Raspberry Pi 4 include
+path, which was still pointing at dynamic-layers and was silently
+skipped by "include". Also update the vcontainer BBMASKs for the
+meta-oe dynamic-recipes move.
+
+HOSTTOOLS_NONFATAL can no longer be set from layer.conf, so move getent
+to the virt fragment.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+---
+ MAINTAINERS                                                   | 2 +-
+ conf/distro/include/meta-virt-xen.inc                         | 2 +-
+ conf/distro/include/vcontainer-bbmask.inc                     | 4 ++--
+ conf/distro/include/vruntime-bbmask-meta-oe.inc               | 4 ++--
+ conf/fragments/virt.conf                                      | 1 +
+ conf/layer.conf                                               | 4 +---
+ .../conf/distro/include/xen-raspberrypi4-64.inc               | 0
+ .../recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in      | 0
+ .../recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb      | 0
+ .../recipes-kernel/linux/linux-yocto_xen-rpi.inc              | 0
+ 10 files changed, 8 insertions(+), 9 deletions(-)
+ rename dynamic-recipes/{raspberrypi => meta-raspberrypi}/conf/distro/include/xen-raspberrypi4-64.inc (100%)
+ rename dynamic-recipes/{raspberrypi => meta-raspberrypi}/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in (100%)
+ rename dynamic-recipes/{raspberrypi => meta-raspberrypi}/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb (100%)
+ rename dynamic-recipes/{raspberrypi => meta-raspberrypi}/recipes-kernel/linux/linux-yocto_xen-rpi.inc (100%)
+
+diff --git a/MAINTAINERS b/MAINTAINERS
+index 4b41bad2..23385f22 100644
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -33,4 +33,4 @@ F:      recipes-extended/xen/
+ F:      recipes-extended/uxen/
+ F:      recipes-extended/images/*xen*.bb
+ F:      recipes-extended/images/xtf*.bb
+-F:      dynamic-layers/raspberrypi/
++F:      dynamic-recipes/meta-raspberrypi/
+diff --git a/conf/distro/include/meta-virt-xen.inc b/conf/distro/include/meta-virt-xen.inc
+index 5fbb57f8..27c40866 100644
+--- a/conf/distro/include/meta-virt-xen.inc
++++ b/conf/distro/include/meta-virt-xen.inc
+@@ -7,7 +7,7 @@ PACKAGECONFIG:append:pn-qemu:aarch64 = " fdt"
+ 
+ # Xen on Raspberry Pi 4 64-bit support
+ XEN_RPI4_64_CONFIG_PATH ??= \
+-    'dynamic-layers/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc'
++    'dynamic-recipes/meta-raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc'
+ include ${@bb.utils.contains('MACHINE', 'raspberrypi4-64', \
+     '${XEN_RPI4_64_CONFIG_PATH}', '', d)}
+ 
+diff --git a/conf/distro/include/vcontainer-bbmask.inc b/conf/distro/include/vcontainer-bbmask.inc
+index 572ebc4a..2ce1a0d3 100644
+--- a/conf/distro/include/vcontainer-bbmask.inc
++++ b/conf/distro/include/vcontainer-bbmask.inc
+@@ -91,12 +91,12 @@ BBMASK += "meta-virtualization/recipes-networking/passt/"
+ BBMASK += "meta-oe/recipes-(?!devtools|extended|support|connectivity/libwebsockets)"
+ BBMASK += "meta-networking/recipes-(?!filter|support|connectivity/mosquitto)"
+ BBMASK += "meta-openstack/recipes-dbs/postgresql/"
+-BBMASK += "meta-oe/dynamic-layers/networking-layer/recipes-core/"
++BBMASK += "meta-oe/dynamic-recipes/meta-oe-networking/recipes-core/"
+ BBMASK += "meta-openstack/recipes-extended/libvirt/"
+ BBMASK += "meta-webserver/recipes-(?!httpd/nginx)"
+ # To satisfy RDEPENDS for packagegroup-yocto-builder-extras in mc:container-*
+ BBMASK += "meta-python/recipes-devtools/python/python3-(?!pexpect|ptyprocess)"
+-BBMASK += "meta-oe/dynamic-layers/meta-python/recipes-core/packagegroups/"
++BBMASK += "meta-oe/dynamic-recipes/meta-oe-python/recipes-core/packagegroups/"
+ 
+ # ---------------------------------------------------------------------------
+ # Entire layers with 0 recipes in the container image dependency graph.
+diff --git a/conf/distro/include/vruntime-bbmask-meta-oe.inc b/conf/distro/include/vruntime-bbmask-meta-oe.inc
+index bb3b88a6..481d96c1 100644
+--- a/conf/distro/include/vruntime-bbmask-meta-oe.inc
++++ b/conf/distro/include/vruntime-bbmask-meta-oe.inc
+@@ -48,5 +48,5 @@ BBMASK += "meta-webserver/"
+ # ---------------------------------------------------------------------------
+ # meta-openstack bbappend for meta-oe postgresql (recipes-dbs masked)
+ BBMASK += "meta-openstack/recipes-dbs/postgresql/"
+-# meta-oe dynamic-layers bbappend for meta-networking packagegroup (recipes-core masked)
+-BBMASK += "meta-oe/dynamic-layers/networking-layer/recipes-core/"
++# meta-oe dynamic-recipes bbappend for meta-networking packagegroup (recipes-core masked)
++BBMASK += "meta-oe/dynamic-recipes/meta-oe-networking/recipes-core/"
+diff --git a/conf/fragments/virt.conf b/conf/fragments/virt.conf
+index 2341303b..262265ab 100644
+--- a/conf/fragments/virt.conf
++++ b/conf/fragments/virt.conf
+@@ -4,3 +4,4 @@ include conf/distro/include/meta-virt-default-versions.inc
+ BB_CONF_FRAGMENT_SUMMARY = "x"
+ BB_CONF_FRAGMENT_DESCRIPTION = "x"
+ 
++HOSTTOOLS_NONFATAL += "getent"
+diff --git a/conf/layer.conf b/conf/layer.conf
+index 5157ffbd..09f530ca 100644
+--- a/conf/layer.conf
++++ b/conf/layer.conf
+@@ -15,7 +15,7 @@ LAYERDEPENDS = " \
+ # - app-container-nginx requires nginx
+ LAYERRECOMMENDS = " \
+     meta-oe-webserver \
+-    selinux \
++    meta-selinux \
+ "
+ 
+ LAYER_FRAGMENT_RECOMMENDS_ANY = "meta-virtualization/container meta-virtualization/k8s meta-virtualization/virt meta-virtualization/xen"
+@@ -26,8 +26,6 @@ PREFERRED_PROVIDER_virtual/docker ?= "docker-moby"
+ 
+ IMAGE_CLASSES += " meta-virt-hosts"
+ 
+-HOSTTOOLS_NONFATAL += "getent"
+-
+ # Propagate virtualization/vcontainer to native DISTRO_FEATURES for qemu virtfs support
+ # This enables virtio-9p in qemu-system-native for container-cross-install batch imports
+ DISTRO_FEATURES_FILTER_NATIVE += " vcontainer virtualization"
+diff --git a/dynamic-recipes/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc b/dynamic-recipes/meta-raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+similarity index 100%
+rename from dynamic-recipes/raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+rename to dynamic-recipes/meta-raspberrypi/conf/distro/include/xen-raspberrypi4-64.inc
+diff --git a/dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in b/dynamic-recipes/meta-raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+similarity index 100%
+rename from dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+rename to dynamic-recipes/meta-raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/files/boot.cmd.xen.in
+diff --git a/dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb b/dynamic-recipes/meta-raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+similarity index 100%
+rename from dynamic-recipes/raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+rename to dynamic-recipes/meta-raspberrypi/recipes-bsp/xen-rpi-u-boot-scr/xen-rpi-u-boot-scr.bb
+diff --git a/dynamic-recipes/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc b/dynamic-recipes/meta-raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
+similarity index 100%
+rename from dynamic-recipes/raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
+rename to dynamic-recipes/meta-raspberrypi/recipes-kernel/linux/linux-yocto_xen-rpi.inc
