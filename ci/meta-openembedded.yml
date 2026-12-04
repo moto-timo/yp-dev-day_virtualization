@@ -8,6 +8,8 @@ header:
 repos:
   meta-openembedded:
     url: https://git.openembedded.org/meta-openembedded
+    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
+    commit: 9137a6feba25ec6457db939267d76cc71d1edc5d
     layers:
       meta-filesystems:
       meta-networking:
