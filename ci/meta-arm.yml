@@ -6,8 +6,6 @@ header:
 repos:
   meta-arm:
     url: https://git.yoctoproject.org/meta-arm.git
-    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
-    commit: e6c0c48c92dee31dc1ef685f9cb07637dc59efdd
     layers:
       meta-arm:
       meta-arm-bsp:
@@ -20,10 +18,3 @@ repos:
       "0005":
         repo: meta-custom
         path: kas/patches/0005-arm-optee-os-tadevkit-Allow-empty-SPDX-deploy-artifa.patch
-      # New layer format; drop once meta-arm has migrated upstream
-      layer-format-0001:
-        repo: meta-custom
-        path: kas/patches/layer-format/meta-arm/0001-Migrate-to-new-layer-format.patch
-      layer-format-0002:
-        repo: meta-custom
-        path: kas/patches/layer-format/meta-arm/0002-arm-arm-bsp-fix-up-the-layer-format-migration.patch
