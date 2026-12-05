@@ -6,6 +6,8 @@ header:
 repos:
   meta-arm:
     url: https://git.yoctoproject.org/meta-arm.git
+    # Last commit before the LAYERNAME layer.conf format; unpin once all layers migrate
+    commit: e6c0c48c92dee31dc1ef685f9cb07637dc59efdd
     layers:
       meta-arm:
       meta-arm-bsp:

@@ -6,6 +6,8 @@ header:
 repos:
   meta-ti:
     url: https://git.yoctoproject.org/meta-ti.git
+    # Still the old layer.conf format; pinned so its migration can't break this branch
+    commit: 2e55e5b3a77f3d552632163f7709fa5066bd8035
     layers:
       meta-beagle:
       meta-ti-bsp:
