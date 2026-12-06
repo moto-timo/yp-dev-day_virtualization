@@ -28,6 +28,7 @@ SHA256SUMS_URI = "${UBUNTU_IMAGE_URI}/SHA256SUMS"
 do_fetch[prefuncs] += "fetch_checksums"
 
 python fetch_checksums() {
+    import os
     import urllib.request
 
     wanted = {
@@ -39,6 +40,14 @@ python fetch_checksums() {
         name = wanted.pop(filename, None)
         if name:
             d.setVarFlag("SRC_URI", name + ".sha256sum", sha256)
+            # "current" is republished under the same file name, so a
+            # copy in DL_DIR can be an older release. Remove it, or the
+            # fetcher warns about the checksum mismatch.
+            path = os.path.join(d.getVar("DL_DIR"), filename.lstrip("*"))
+            if os.path.exists(path) and bb.utils.sha256_file(path) != sha256:
+                bb.note("Removing %s, upstream has a newer one" % path)
+                bb.utils.remove(path)
+                bb.utils.remove(path + ".done")
     for filename in wanted:
         bb.error("Could not find remote checksum for %s" % filename)
 }
